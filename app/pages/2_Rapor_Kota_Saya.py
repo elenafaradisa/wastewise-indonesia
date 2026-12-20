@@ -2,66 +2,79 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import kmetric, peringatan, setup, cara_membaca, footer, gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE
+from components import (setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
+                        gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE, ABU)
 
-setup("Rapor Kota Saya", "📍")
-pf, st_w = gold("profil_kabkota_terbaru"), gold("status_data_wilayah")
+setup("Rapor Kota Saya", "📍", "ANALISIS · PROFIL DAERAH",
+      "Lihat kondisi pengelolaan sampah di kabupaten/kota pilihanmu berdasarkan data terakhir yang tersedia.")
+pf, sw, fc = gold("profil_kabkota_terbaru"), gold("status_data_wilayah"), gold("fact_capaian")
 
-c = st.columns(2)
-prov = c[0].selectbox("Provinsi", sorted(pf.provinsi.dropna().unique()))
-sub = pf[pf.provinsi == prov].sort_values("kabkota")
-kab = c[1].selectbox("Kabupaten/Kota", sub.kabkota)
+with filter_panel():
+    c = st.columns(2)
+    prov = c[0].selectbox("Provinsi", sorted(pf.provinsi.dropna().unique()))
+    sub = pf[pf.provinsi == prov].sort_values("kabkota")
+    kab = c[1].selectbox("Kabupaten/Kota", sub.kabkota)
 r = sub[sub.kabkota == kab].iloc[0]
-
-st.subheader(kab)
 tt = r.tahun_terbaru
-st.write(f"**Data terakhir: tahun {int(tt)}**" if pd.notna(tt) else f"**Data capaian: {TIDAK_ADA}**")
-st.caption(f"Status rapor: {str(r.status_rapor).replace('_', ' ')}")
+lengkap = str(r.status_rapor) == "lengkap"
+st.markdown(f"### {kab}, {prov}")
+st.markdown(badge(f"Status rapor: {str(r.status_rapor).replace('_', ' ')}", "teal" if lengkap else "apricot") + " "
+            + badge(f"Data terakhir: tahun {int(tt)}" if pd.notna(tt) else f"Capaian: {TIDAK_ADA}", "cobalt"), unsafe_allow_html=True)
 if pd.notna(r.tahun_tidak_ada_di_data) and str(r.tahun_tidak_ada_di_data):
     st.caption(f"Tahun yang {TIDAK_ADA}: {str(r.tahun_tidak_ada_di_data).replace(';', ', ')}")
+st.write("")
 
-k = st.columns(4)
-kmetric(k[0], "Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA)
-kmetric(k[1], "Terkelola", persen(r.persen_kelola))
-kmetric(k[2], "Daur ulang", persen(r.persen_recycling_rate))
-kmetric(k[3], "Peringkat di provinsi",
-            f"{num(r.peringkat_prov_persen_kelola, 0)} dari {num(r.n_provinsi, 0)}"
-            if pd.notna(r.peringkat_prov_persen_kelola) else TIDAK_ADA)
+kpi_row([("Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA, "dapat berupa estimasi daerah", "⚖️", "cobalt"),
+         ("Terkelola", persen(r.persen_kelola), "dari timbulan", "♻️", "teal"),
+         ("Daur ulang", persen(r.persen_recycling_rate), "recycling rate", "🔁", "lavender"),
+         ("Peringkat di provinsi", f"{num(r.peringkat_prov_persen_kelola, 0)} dari {num(r.n_provinsi, 0)}" if pd.notna(r.peringkat_prov_persen_kelola) else TIDAK_ADA,
+          "persen terkelola", "🏅", "apricot")])
 if pd.notna(r.persen_kelola) and r.persen_kelola == 0:
-    peringatan("Persen terkelola 0 belum tentu nol nyata.")
+    st.markdown('<div class="banner warn">Persen terkelola 0 belum tentu nol nyata.</div>', unsafe_allow_html=True)
 if pd.notna(r.peringkat_persen_kelola):
-    st.caption(f"Peringkat nasional {num(r.peringkat_persen_kelola, 0)} dari {num(r.n_nasional, 0)} daerah "
-               f"(tahun {int(tt)}). Rata-rata berbobot provinsi: {persen(r.prov_kelola_berbobot_pct)} "
-               f"(n={num(r.prov_n_melapor, 0)} daerah melapor).")
+    st.caption(f"Peringkat nasional {num(r.peringkat_persen_kelola, 0)} dari {num(r.n_nasional, 0)} daerah (tahun {int(tt)}). "
+               f"Rata-rata berbobot provinsi: {persen(r.prov_kelola_berbobot_pct)} (n={num(r.prov_n_melapor, 0)} daerah melapor).")
 
-st.subheader("Komposisi sampah")
-if pd.notna(r.komposisi_jumlah):
-    v = [r[j] for j in JENIS]
-    fig = go.Figure(go.Bar(x=v, y=JENIS, orientation="h", marker_color=[ORANYE if j == r.jenis_dominan else BIRU for j in JENIS],
-                           text=[f"{num(x, 1)}%" for x in v], textposition="outside"))
-    fig.update_yaxes(autorange="reversed"); fig.update_xaxes(title="% dari timbulan")
-    st.plotly_chart(gaya(fig, 360), use_container_width=True)
-    st.caption(f"Data komposisi tahun {int(r.tahun_komposisi_valid)}. Jenis dominan: {r.jenis_dominan} ({persen(r.jenis_dominan_pct)}).")
-else:
-    st.write("Komposisi tidak tersedia (" + TIDAK_ADA + ").")
+c1, c2 = st.columns([3, 2])
+with c1, kartu():
+    section("Komposisi sampah", "1 daerah")
+    if pd.notna(r.komposisi_jumlah):
+        v = [r[j] for j in JENIS]
+        fig = go.Figure(go.Bar(x=v, y=JENIS, orientation="h", marker_color=[ORANYE if j == r.jenis_dominan else BIRU for j in JENIS],
+                               text=[f"{num(x, 1)}%" for x in v], textposition="outside"))
+        fig.update_yaxes(autorange="reversed"); fig.update_xaxes(title="% dari timbulan", range=[0, max(v) * 1.2])
+        st.plotly_chart(gaya(fig, 340), width="stretch")
+        st.caption(f"Data komposisi tahun {int(r.tahun_komposisi_valid)}. Jenis dominan: {r.jenis_dominan} ({persen(r.jenis_dominan_pct)}).")
+    else:
+        st.info("Komposisi tidak tersedia (" + TIDAK_ADA + ").")
+with c2, kartu():
+    section("Capaian terkelola per tahun", "1 daerah")
+    f = fc[fc.id_kabkota == r.id_kabkota].set_index("tahun")
+    th = [int(t) for t in sorted(fc.tahun.unique())]
+    y = [f.persen_kelola.get(t) if t in f.index else None for t in th]
+    fig = go.Figure(go.Bar(x=[str(t) for t in th], y=y, marker_color=[BIRU if t < 2023 else ORANYE for t in th],
+                           hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
+    if 2023 in th:
+        fig.add_vline(x=th.index(2023) - 0.5, line_dash="dash", line_color="grey", annotation_text="perubahan struktur data", annotation_position="top")
+    fig.update_yaxes(title="% terkelola", rangemode="tozero")
+    st.plotly_chart(gaya(fig, 340), width="stretch")
+    st.caption(f"Tahun tanpa batang = {TIDAK_ADA}. Biru 2020–2022 dan oranye 2023–2024 memakai struktur data berbeda, jadi tidak dibandingkan langsung.")
 
-st.subheader("Ketersediaan data per tahun")
-s = st_w[st_w.id_kabkota == r.id_kabkota].sort_values("tahun")
-s = s.assign(Capaian=s.status_lapor.str.replace("_", " ").replace({"tidak ada di data": TIDAK_ADA}),
-             Komposisi=s.status_komposisi.str.replace("_", " "))
-st.dataframe(s[["tahun", "Capaian", "Komposisi"]].rename(columns={"tahun": "Tahun"}), hide_index=True, use_container_width=True)
-st.caption("Dari 25 file SIPSN tidak bisa dibedakan 'belum melapor' dari 'tidak dipublikasikan'.")
+with kartu():
+    section("Ketersediaan data per tahun")
+    s = sw[sw.id_kabkota == r.id_kabkota].sort_values("tahun")
+    s = s.assign(Capaian=s.status_lapor.str.replace("_", " ").replace({"tidak ada di data": TIDAK_ADA}), Komposisi=s.status_komposisi.str.replace("_", " "))
+    tabel(s[["tahun", "Capaian", "Komposisi"]].rename(columns={"tahun": "Tahun"}))
+    st.caption("Dari 25 file SIPSN tidak bisa dibedakan 'belum melapor' dari 'tidak dipublikasikan'.")
 
-st.subheader("Pengelompokan dan saran umum")
-if pd.notna(r.nama_klaster):
-    st.write(f"Kelompok (pengelompokan deskriptif): **{r.nama_klaster}**")
-else:
-    st.write("Daerah ini **belum dikelompokkan**.")
-if pd.notna(r.jenis_dominan):
-    st.write(f"Karena jenis sampah terbanyak adalah **{str(r.jenis_dominan).lower()}**, daerah dengan komposisi serupa "
-             "biasanya mulai dari pemilahan jenis tersebut di sumbernya. Ini saran umum, bukan hasil yang dijamin.")
-st.caption("Saran tidak berasal dari kelompok daerah, dan tidak mengklaim hasil.")
+with kartu():
+    section("Pengelompokan dan saran umum")
+    st.write(f"Kelompok (pengelompokan deskriptif): **{r.nama_klaster}**" if pd.notna(r.nama_klaster) else "Daerah ini **belum dikelompokkan**.")
+    if pd.notna(r.jenis_dominan):
+        st.write(f"Karena jenis sampah terbanyak adalah **{str(r.jenis_dominan).lower()}**, daerah dengan komposisi serupa biasanya "
+                 "mulai dari pemilahan jenis tersebut di sumbernya. Ini saran umum, bukan hasil yang dijamin.")
+    st.caption("Saran tidak berasal dari kelompok daerah dan tidak mengklaim hasil.")
 
-cara_membaca("Rapor memakai data terakhir yang tersedia untuk tiap daerah, jadi tahunnya bisa berbeda antar daerah. "
+cara_membaca("Rapor memakai data terakhir yang tersedia untuk tiap daerah, jadi tahunnya bisa berbeda antardaerah. "
              "Data kosong berarti tidak ada di data SIPSN, bukan nol.")
-footer()
+batasan(); footer()

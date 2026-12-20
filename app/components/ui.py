@@ -63,6 +63,17 @@ div[class*="st-key-card"]:hover{{box-shadow:0 4px 14px rgba(32,43,70,.06)}}
 .banner.info{{background:#E3ECF8}} .banner.info b{{color:{BIRU}}} .banner.warn{{background:#FBEBDD;border-left:4px solid {ORANYE}}}
 .stDownloadButton button,.stButton button{{background:{BIRU};color:#fff;border:0;border-radius:10px}}
 [data-testid="stDataFrame"]{{border:1px solid {BORDER};border-radius:12px;overflow:hidden}}
+
+[data-testid="stWidgetLabel"] p{{font-size:.76rem;font-weight:600;color:{TEKS2}}}
+div[data-baseweb="select"]>div{{border-radius:10px;border-color:{BORDER};min-height:42px;background:#fff}}
+div[class*="st-key-card_filter"]{{background:#FBFAF7;padding:.7rem 1rem .3rem}}
+.kpi{{min-height:100px}}
+.hero.small h1{{font-size:2rem;margin:.1rem 0 .3rem}} .hero.small .ww-deco{{width:200px;opacity:.7}} .hero.small p{{color:{TEKS2}}}
+.badge{{display:inline-block;border-radius:99px;padding:.15rem .7rem;font-size:.78rem;font-weight:600}}
+.empty{{text-align:center;color:{TEKS2};padding:2rem;border:1px dashed {BORDER};border-radius:14px;background:#fff}}
+.cap{{color:{TEKS2};font-size:.8rem}}
+[data-testid="stExpander"]{{background:#fff;border:1px solid {BORDER};border-radius:14px}}
+@media (max-width:900px){{.hero h1{{font-size:2rem!important}} .ww-deco{{display:none}} .block-container{{padding-left:1rem;padding-right:1rem}}}}
 </style>"""
 
 def num(x, d=2):
@@ -87,11 +98,11 @@ def sidebar():
             st.page_link(path, label=nama, icon=ikon)
         st.markdown(f'<div class="ww-side-foot"><b>SIPSN KLHK</b><br>Sumber Data<br><br>v1.0.0</div>', unsafe_allow_html=True)
 
-def setup(judul, ikon="♻️", kicker="WASTEWISE DATA STUDIO", deskripsi="", tab=None):
+def setup(judul, ikon="♻️", kicker="WASTEWISE DATA STUDIO", deskripsi="", tab=None, hero=False):
     st.set_page_config(page_title=f"{tab or judul} · WasteWise Indonesia", page_icon=ikon, layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
     sidebar()
-    st.markdown(f'<div class="hero">{DEKOR}<div class="kicker">{kicker}</div><h1>{judul}</h1>'
+    st.markdown(f'<div class="hero{"" if hero else " small"}">{DEKOR}<div class="kicker">{kicker}</div><h1>{judul}</h1>'
                 f'{f"<p>{deskripsi}</p>" if deskripsi else ""}</div>', unsafe_allow_html=True)
 
 _n = [0]
@@ -110,12 +121,53 @@ def kpi(label, nilai, satuan="", ikon="📊", warna="cobalt"):
                 f'<div><div class="kpi-l">{label}</div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div></div>',
                 unsafe_allow_html=True)
 
-_IKON = ["⚖️", "📍", "📅", "🗄️"]; _WARNA = ["cobalt", "apricot", "lavender", "teal"]
-def kmetric(col, label, nilai, satuan=""):
-    """Pengganti st.metric: kpi di dalam kolom."""
-
+def kmetric(col, label, nilai, satuan="", ikon="📊", warna="cobalt"):
+    """KPI di dalam kolom (pengganti st.metric)."""
     with col:
-        kpi(label, nilai, satuan, "📊", "cobalt")
+        kpi(label, nilai, satuan, ikon, warna)
+
+def kpi_row(items):
+    """items: [(label, nilai, satuan, ikon, warna), ...] -> satu baris kartu sama tinggi."""
+    for col, it in zip(st.columns(len(items)), items):
+        kmetric(col, *it)
+    st.write("")
+
+def filter_panel():
+    """Wadah filter seragam; pakai: with filter_panel(): ..."""
+    _n[0] += 1
+    return st.container(border=True, key=f"card_filter_{_n[0]}")
+
+def badge(teks, warna="cobalt"):
+    solid, pastel = AKSEN[warna]
+    return f'<span class="badge" style="background:{pastel};color:{solid}">{teks}</span>'
+
+def kosong(teks="Tidak ada data untuk pilihan ini."):
+    st.markdown(f'<div class="empty">{teks}<br><small>{TIDAK_ADA}</small></div>', unsafe_allow_html=True)
+
+def tabel(df, desimal=None, tinggi=None, na="tidak ada di data SIPSN"):
+    """Tabel seragam: angka berformat Indonesia, nilai kosong berlabel (bukan nol)."""
+    desimal = desimal or {}
+    df = df.reset_index(drop=True)
+    sty = df.style.format(na_rep=na)
+    if desimal:
+        sty = sty.format({c: (lambda v, d=d: num(v, d)) for c, d in desimal.items() if c in df.columns}, na_rep=na)
+        sty = sty.set_properties(subset=[c for c in desimal if c in df.columns], **{"text-align": "right"})
+    kw = {"height": tinggi} if tinggi else {}
+    st.dataframe(sty, hide_index=True, width="stretch", **kw)
+
+def unduh(df, nama, label=None):
+    st.download_button(label or f"Unduh {nama}.csv", df.to_csv(index=False).encode("utf-8"),
+                       f"{nama}.csv", "text/csv", key=f"dl_{nama}")
+
+def batasan():
+    with st.expander("Batasan yang perlu diingat"):
+        st.markdown(
+            "- Angka timbulan sebagian bisa berupa estimasi daerah, bukan pengukuran langsung.\n"
+            "- Perubahan persen terkelola dari 2022 ke 2023 bertepatan dengan perubahan struktur data, "
+            "jadi kemungkinan perubahan pelaporan, bukan kinerja.\n"
+            "- Pengelompokan dan skenario hanya mencakup daerah dengan komposisi sampah yang valid; "
+            "daerah lain bisa berbeda secara sistematis.\n"
+            "- Hasil dibaca sebagai pola dan asosiasi, bukan sebab-akibat.")
 
 def info(label, teks):
     st.markdown(f'<div class="banner info"><b>{label}</b> &nbsp;|&nbsp; {_md(teks)}</div>', unsafe_allow_html=True)

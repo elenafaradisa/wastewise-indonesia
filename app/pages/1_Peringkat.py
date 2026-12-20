@@ -2,60 +2,86 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import setup, cara_membaca, footer, gaya, num, pilih_tahun, BIRU, ABU
+from components import (setup, kartu, section, kpi_row, filter_panel, tabel, kosong, cara_membaca,
+                        batasan, footer, gaya, num, BIRU, ABU)
 
-setup("Peringkat", "🏆")
+setup("Peringkat", "🏆", "ANALISIS · PERINGKAT DAN KESENJANGAN",
+      "Bandingkan persen sampah terkelola dan daur ulang antarprovinsi dan antardaerah, tahun demi tahun.")
 ap, rk, kt = gold("agg_provinsi_tahun"), gold("ranking_kabkota_tahun"), gold("ketimpangan_tahun")
 
-c = st.columns(2)
-with c[0]:
-    tahun = pilih_tahun(ap)
-with c[1]:
-    mode = st.radio("Ukuran", ["Rata-rata berbobot", "Median daerah"], horizontal=True)
-col, pk = (("kelola_berbobot_pct", "peringkat_kelola_berbobot") if mode.startswith("Rata")
-           else ("kelola_median_pct", "peringkat_kelola_median"))
+with filter_panel():
+    c = st.columns(4)
+    th = sorted(ap.tahun.unique())
+    tahun = c[0].selectbox("Tahun", th, index=len(th) - 1)
+    ind = c[1].selectbox("Indikator", ["% terkelola", "% daur ulang"])
+    ukur = c[2].selectbox("Ukuran provinsi", ["Rata-rata berbobot", "Median daerah"])
+    rkt = rk[rk.tahun == tahun]
+    prov = c[3].selectbox("Provinsi (tabel daerah)", ["Semua"] + sorted(rkt.provinsi.unique()))
 
-st.subheader(f"Persen sampah terkelola per provinsi, {tahun}")
+kel, bobot = ind.startswith("% terkelola"), ukur.startswith("Rata")
+col = {(1, 1): "kelola_berbobot_pct", (1, 0): "kelola_median_pct",
+       (0, 1): "recycling_berbobot_pct", (0, 0): "recycling_median_pct"}[(int(kel), int(bobot))]
+pk = ("peringkat_kelola_berbobot" if bobot else "peringkat_kelola_median") if kel else None
+
 d = ap[ap.tahun == tahun].copy()
-d["nama"] = np.where(d.lolos_ambang, d.provinsi, d.provinsi + " (data terbatas)")
-d = d.sort_values(col, ascending=True)
-fig = go.Figure(go.Bar(
-    y=d.nama, x=d[col], orientation="h",
-    marker_color=[BIRU if o else ABU for o in d.lolos_ambang],
-    text=[f"{num(v, 1)}% · n={num(n, 0)}" for v, n in zip(d[col], d.n_melapor)],
-    textposition="outside"))
-fig.update_xaxes(title="% terkelola", range=[0, 115])
-st.plotly_chart(gaya(fig, max(420, 24 * len(d))), use_container_width=True)
-st.caption(f"{len(d)} provinsi, n = jumlah daerah melapor di tiap provinsi. Abu-abu = data terbatas "
-           "(jumlah daerah melapor terlalu sedikit untuk peringkat yang kokoh).")
+if d.empty:
+    kosong(); st.stop()
+kpi_row([("Provinsi di data", num(len(d), 0), f"tahun {tahun}", "🗺️", "cobalt"),
+         ("Lolos ambang", f"{int(d.lolos_ambang.sum())} dari {len(d)}", "minimal 5 daerah melapor", "✅", "teal"),
+         ("Daerah melapor", num(d.n_melapor.sum(), 0), "kabupaten/kota", "📍", "apricot")])
 
-t = d.sort_values(pk)[[pk, "provinsi", "n_melapor", col, "kelola_median_ci_bawah", "kelola_median_ci_atas", "lolos_ambang"]]
-t = t.rename(columns={pk: "Peringkat", "provinsi": "Provinsi", "n_melapor": "Daerah melapor", col: "% terkelola",
-                      "kelola_median_ci_bawah": "Median batas bawah", "kelola_median_ci_atas": "Median batas atas"})
-t["Catatan"] = np.where(t.lolos_ambang, "", "data terbatas")
-st.dataframe(t.drop(columns="lolos_ambang"), hide_index=True, use_container_width=True)
-st.caption("Persen terkelola 0 belum tentu nol nyata (angka 0 muncul sejak 2023). Peringkat dihitung per tahun; "
-           "peringkat tidak dibandingkan antara 2022 dan 2023.")
+with kartu():
+    section(f"{ind} per provinsi, {tahun}", f"{len(d)} provinsi")
+    d["nama"] = np.where(d.lolos_ambang, d.provinsi, d.provinsi + " (data terbatas)")
+    d = d.sort_values(col, ascending=True)
+    err = None
+    if kel and not bobot:
+        err = dict(type="data", symmetric=False, array=(d.kelola_median_ci_atas - d[col]).fillna(0),
+                   arrayminus=(d[col] - d.kelola_median_ci_bawah).fillna(0), color="#7B8190", thickness=1)
+    fig = go.Figure(go.Bar(y=d.nama, x=d[col], orientation="h", error_x=err,
+                           marker_color=[BIRU if o else ABU for o in d.lolos_ambang],
+                           text=[f"{num(v, 1)}% · n={num(n, 0)}" for v, n in zip(d[col], d.n_melapor)], textposition="outside",
+                           hovertemplate="%{y}<br>%{x:.1f}%<extra></extra>"))
+    fig.update_xaxes(title=ind, range=[0, 118])
+    st.plotly_chart(gaya(fig, max(440, 25 * len(d))), width="stretch")
+    st.caption("n = jumlah daerah melapor di provinsi. Abu-abu = data terbatas (daerah melapor kurang dari 5). "
+               + ("Garis di ujung batang = rentang kepercayaan 95% median (bootstrap). " if err else "")
+               + "Persen 0 belum tentu nol nyata. Peringkat dihitung per tahun, tidak dibandingkan antara 2022 dan 2023.")
 
-st.subheader(f"Peringkat kabupaten/kota, {tahun}")
-r = rk[rk.tahun == tahun]
-prov = st.selectbox("Provinsi", ["Semua"] + sorted(r.provinsi.unique()))
-if prov != "Semua":
-    r = r[r.provinsi == prov]
-r = r.sort_values("peringkat_persen_kelola")
-st.dataframe(r[["kabkota", "provinsi", "persen_kelola", "peringkat_persen_kelola", "n_nasional",
-                "peringkat_prov_persen_kelola", "n_provinsi"]].rename(columns={
-    "kabkota": "Kab./Kota", "provinsi": "Provinsi", "persen_kelola": "% terkelola",
-    "peringkat_persen_kelola": "Peringkat nasional", "n_nasional": "dari (nasional)",
-    "peringkat_prov_persen_kelola": "Peringkat provinsi", "n_provinsi": "dari (provinsi)"}),
-    hide_index=True, use_container_width=True)
-st.caption(f"{len(r)} daerah ditampilkan.")
+with kartu():
+    section("Tabel peringkat provinsi")
+    t = d.assign(Catatan=np.where(d.lolos_ambang, "", "data terbatas"))
+    kolom = ([pk] if pk else []) + ["provinsi", "n_melapor", col] + (["kelola_median_ci_bawah", "kelola_median_ci_atas"] if kel and not bobot else []) + ["Catatan"]
+    t = t.sort_values(pk) if pk else t.sort_values(col, ascending=False)
+    t = t[kolom].rename(columns={pk: "Peringkat", "provinsi": "Provinsi", "n_melapor": "Daerah melapor", col: ind,
+                                 "kelola_median_ci_bawah": "Median batas bawah", "kelola_median_ci_atas": "Median batas atas"})
+    tabel(t, {"Peringkat": 0, "Daerah melapor": 0, ind: 1, "Median batas bawah": 1, "Median batas atas": 1}, 420, na="–")
 
-st.subheader("Kesenjangan antardaerah")
-k = kt[kt.tahun == tahun][["metrik", "n_daerah", "median", "p10", "p90", "p90_minus_p10", "cv"]]
-st.dataframe(k, hide_index=True, use_container_width=True)
-st.caption("p10 dan p90 = daerah di urutan 10% terbawah dan 10% teratas. Semakin lebar selisihnya, semakin timpang.")
+with kartu():
+    r = rkt if prov == "Semua" else rkt[rkt.provinsi == prov]
+    pkab, pprov = (("peringkat_persen_kelola", "peringkat_prov_persen_kelola") if kel else
+                   ("peringkat_persen_recycling_rate", "peringkat_prov_persen_recycling_rate"))
+    vcol = "persen_kelola" if kel else "persen_recycling_rate"
+    section(f"Peringkat kabupaten/kota, {tahun}", f"{len(r)} daerah")
+    if r.empty:
+        kosong()
+    else:
+        r = r.sort_values(pkab)[["kabkota", "provinsi", vcol, pkab, "n_nasional", pprov, "n_provinsi"]].rename(columns={
+            "kabkota": "Kab./Kota", "provinsi": "Provinsi", vcol: ind, pkab: "Peringkat nasional", "n_nasional": "dari (nasional)",
+            pprov: "Peringkat provinsi", "n_provinsi": "dari (provinsi)"})
+        tabel(r, {ind: 1, "Peringkat nasional": 0, "dari (nasional)": 0, "Peringkat provinsi": 0, "dari (provinsi)": 0}, 420, na="–")
+        st.caption("Peringkat nasional selalu disertai jumlah daerah pembandingnya (n).")
 
-cara_membaca("Peringkat hanya membandingkan daerah dalam tahun yang sama. Provinsi dengan sedikit daerah melapor "
-             "ditandai 'data terbatas' dan sebaiknya tidak dibaca sebagai penilaian kinerja.")
-footer()
+with kartu():
+    section("Kesenjangan antardaerah", "per tahun")
+    k = kt[kt.tahun == tahun][["metrik", "n_daerah", "median", "p10", "p90", "p90_minus_p10", "cv"]].rename(columns={
+        "metrik": "Ukuran", "n_daerah": "n daerah", "median": "Median", "p10": "P10", "p90": "P90",
+        "p90_minus_p10": "Selisih P90−P10", "cv": "Koefisien variasi"})
+    tabel(k, {"n daerah": 0, "Median": 1, "P10": 1, "P90": 1, "Selisih P90−P10": 1, "Koefisien variasi": 2})
+    st.caption("P10 dan P90 = daerah di urutan 10% terbawah dan 10% teratas. Rasio P90/P10 tidak ditampilkan karena tidak stabil "
+               "saat P10 mendekati nol; dipakai selisih P90−P10.")
+
+cara_membaca("Peringkat hanya membandingkan daerah dalam tahun yang sama. Rata-rata berbobot (memperhitungkan besar timbulan) "
+             "dan median daerah menjawab hal berbeda, jadi keduanya perlu dilihat. Provinsi berlabel 'data terbatas' sebaiknya "
+             "tidak dibaca sebagai penilaian kinerja.")
+batasan(); footer()

@@ -1,50 +1,53 @@
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import setup, cara_membaca, footer, gaya, num, BIRU, ORANYE
+from components import (setup, kartu, section, kpi_row, filter_panel, cara_membaca, batasan, footer, gaya, num,
+                        BIRU, ORANYE)
 
-setup("Tren", "📈")
-tr, se, ix, dw = (gold("agg_panel_tren"), gold("agg_panel_sensitivitas"),
-                  gold("indeks_timbulan_panel"), gold("dim_waktu"))
+setup("Tren", "📈", "ANALISIS · TREN PADA DAERAH YANG SAMA",
+      "Ikuti perkembangan indikator pada 133 daerah yang melapor di kelima tahun, dibaca per segmen definisi data.")
+tr, se, ix, dw = gold("agg_panel_tren"), gold("agg_panel_sensitivitas"), gold("indeks_timbulan_panel"), gold("dim_waktu")
 
-def garis_dua_segmen(df, kolom, judul, satuan, ykolom_n="n_daerah"):
+def garis(df, kolom, satuan, tinggi=400):
     fig = go.Figure()
-    for (nama, warna) in [(c, w) for c, w in zip(sorted(df.rezim_definisi.unique()), [BIRU, ORANYE])]:
+    for nama, warna in zip(sorted(df.rezim_definisi.unique()), [BIRU, ORANYE]):
         s = df[df.rezim_definisi == nama].sort_values("tahun")
         for k, dash, lab in kolom:
-            fig.add_scatter(x=s.tahun, y=s[k], mode="lines+markers", name=f"{lab} ({nama})",
-                            line=dict(color=warna, dash=dash),
-                            customdata=s[[ykolom_n]] if ykolom_n in s else None,
-                            hovertemplate=f"{lab}<br>%{{x}}: %{{y:.1f}}{satuan}<br>n=%{{customdata[0]}} daerah<extra></extra>"
-                            if ykolom_n in s else None)
+            ada_n = "n_daerah" in s
+            fig.add_scatter(x=s.tahun, y=s[k], mode="lines+markers", name=f"{lab} ({nama})", line=dict(color=warna, dash=dash),
+                            customdata=s[["n_daerah"]] if ada_n else None,
+                            hovertemplate=f"{lab}<br>%{{x}}: %{{y:.1f}}{satuan}" + ("<br>n=%{customdata[0]} daerah" if ada_n else "") + "<extra></extra>")
     fig.add_vline(x=2022.5, line_dash="dash", line_color="grey",
                   annotation_text="2023: perubahan struktur data,<br>bukan perbandingan kinerja", annotation_position="top")
     fig.update_xaxes(dtick=1)
-    fig.update_layout(title=judul)
-    return fig
+    return gaya(fig, tinggi)
 
-st.subheader("Persen terkelola pada daerah yang sama (panel tetap)")
-fig = garis_dua_segmen(tr, [("kelola_berbobot_pct", "solid", "Rata-rata berbobot"),
-                            ("kelola_median_pct", "dot", "Median")], "", "%")
-fig.update_yaxes(title="% terkelola")
-st.plotly_chart(gaya(fig, 440), use_container_width=True)
 n = tr.groupby("rezim_definisi").n_daerah.first()
-st.caption("Dua segmen sengaja tidak disambung: " + "; ".join(f"{k} memakai {num(v, 0)} daerah" for k, v in n.items())
-           + ". Rata-rata berbobot dan median ditampilkan berdampingan.")
+kpi_row([(f"Daerah, segmen {k}", num(v, 0), "daerah di panel tetap", "🗺️", w) for (k, v), w in zip(n.items(), ["cobalt", "apricot"])]
+        + [("Panel tetap", num(se[se.panel == "tetap"].n_daerah.max(), 0), "daerah ada di 5 tahun", "🗄️", "teal")])
 
-st.subheader("Cek ketahanan: panel tetap vs longgar")
-p = st.radio("Panel", sorted(se.panel.unique()), horizontal=True)
-s = se[se.panel == p]
-fig = garis_dua_segmen(s, [("kelola_berbobot_pct", "solid", "Berbobot"), ("kelola_median_pct", "dot", "Median")], "", "%", "n_daerah")
-st.plotly_chart(gaya(fig, 380), use_container_width=True)
-st.caption(f"Panel {p}: n = {', '.join(num(x, 0) for x in s.sort_values('tahun').n_daerah)} daerah (urut tahun).")
+with kartu():
+    section("Persen terkelola pada panel tetap", f"n = {', '.join(num(v, 0) for v in n.values)} daerah")
+    fig = garis(tr, [("kelola_berbobot_pct", "solid", "Rata-rata berbobot"), ("kelola_median_pct", "dot", "Median")], "%", 420)
+    fig.update_yaxes(title="% terkelola")
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Dua segmen sengaja tidak disambung karena definisi data berubah. Rata-rata berbobot dan median ditampilkan berdampingan.")
 
-st.subheader("Indeks timbulan pada panel tetap (tahun pertama = 100)")
-i = ix.merge(dw, on="tahun")
-fig = garis_dua_segmen(i, [("indeks_total", "solid", "Total"), ("indeks_median_daerah", "dot", "Median daerah")], "", "", "n_daerah")
-st.plotly_chart(gaya(fig, 360), use_container_width=True)
-st.caption("Setiap segmen dibaca sendiri. Tidak ada kesimpulan naik atau turun antara 2022 dan 2023.")
+with filter_panel():
+    p = st.radio("Panel untuk cek ketahanan", sorted(se.panel.unique()), horizontal=True)
+c1, c2 = st.columns(2)
+with c1, kartu():
+    s = se[se.panel == p].sort_values("tahun")
+    section(f"Cek ketahanan: panel {p}", f"n = {', '.join(num(x, 0) for x in s.n_daerah)} (urut tahun)")
+    fig = garis(s, [("kelola_berbobot_pct", "solid", "Berbobot"), ("kelola_median_pct", "dot", "Median")], "%", 380)
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Panel tetap = ada di 5 tahun; panel longgar = ada di minimal 4 dari 5 tahun. Arah yang berbeda antar panel berarti hasilnya tidak kokoh.")
+with c2, kartu():
+    section("Indeks timbulan, panel tetap", f"n = {num(n.iloc[0], 0)} daerah")
+    i = ix.merge(dw, on="tahun")
+    st.plotly_chart(garis(i, [("indeks_total", "solid", "Total"), ("indeks_median_daerah", "dot", "Median daerah")], "", 380), width="stretch")
+    st.caption("Tahun pertama = 100. Tiap segmen dibaca sendiri; tidak ada kesimpulan naik atau turun antara 2022 dan 2023.")
 
-cara_membaca("Sejak 2023 definisi dan cakupan data berubah, jadi garis dipisah dua. Perubahan di antara dua "
-             "segmen mencerminkan perubahan data, bukan perbaikan atau penurunan kinerja.")
-footer()
+cara_membaca("Sejak 2023 definisi dan cakupan data berubah, jadi garis dipisah dua. Selisih di antara dua segmen mencerminkan "
+             "perubahan data, bukan perbaikan atau penurunan kinerja. Panel tetap bukan sampel acak dan tidak mewakili seluruh Indonesia.")
+batasan(); footer()
