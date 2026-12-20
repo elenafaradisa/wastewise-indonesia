@@ -1,9 +1,14 @@
 """Komponen bersama + design system WasteWise (CSS terpusat di sini)."""
+import inspect
 import re
+from pathlib import Path
 import plotly.express as px
 import streamlit as st
+from PIL import Image
 from data_access import sumber_data
 
+JUDUL_TAB = "WasteWise | Indonesia Data Studio"
+LAMA, BARU = "#4169A8", "#A88BC4"   # definisi data 2020-2022 vs 2023-2024
 TIDAK_ADA = "tidak ada di data SIPSN"
 TANGGAL_AKSES = "[isi tanggal akses]"   # TODO: isi sesuai docs/sumber_data.md
 NAVY, BIRU, SOFT = "#202B46", "#4169A8", "#8DA9D2"
@@ -26,9 +31,37 @@ NAV = [("Beranda.py", "Beranda", ":material/home:"),
 px.defaults.template = "plotly_white"
 px.defaults.color_discrete_sequence = PALET
 
-LOGO = f"""<svg width="64" height="52" viewBox="0 0 64 52"><path d="M6 30C6 12 20 4 36 4c0 18-10 28-30 26z" fill="{NAVY}"/>
-<path d="M18 36C18 20 30 12 44 14c0 16-8 26-26 22z" fill="{BIRU}" opacity=".9"/>
-<path d="M30 40C32 26 42 18 56 22c-2 14-12 22-26 18z" fill="{ORANYE}" opacity=".9"/></svg>"""
+# Logo: tiga daun (navy, cobalt, apricot). Satu definisi bentuk -> dipakai untuk SVG sidebar dan favicon.
+_DAUN = [(NAVY, (6, 30), [(6, 12), (20, 4), (36, 4)], [(36, 22), (26, 32), (6, 30)], 1.0),
+         (BIRU, (18, 36), [(18, 20), (30, 12), (44, 14)], [(44, 30), (36, 40), (18, 36)], .9),
+         (ORANYE, (30, 40), [(32, 26), (42, 18), (56, 22)], [(54, 36), (44, 44), (30, 40)], .9)]
+
+def _svg_logo(lebar=52):
+    d = ""
+    for warna, p0, a, b, op in _DAUN:
+        j = lambda ps: " ".join(f"{x},{y}" for x, y in ps)
+        d += f'<path d="M{p0[0]} {p0[1]}C{j(a)}C{j(b)}z" fill="{warna}" opacity="{op}"/>'
+    return f'<svg width="{lebar}" height="{lebar * 52 // 64}" viewBox="0 0 64 52">{d}</svg>'
+
+LOGO = _svg_logo()
+
+@st.cache_resource
+def favicon():
+    """Favicon dibuat dari bentuk daun yang sama (tanpa file gambar)."""
+    from PIL import ImageDraw
+    S, ss = 128, 4
+    im = Image.new("RGBA", (S * ss, S * ss), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle([0, 0, S * ss - 1, S * ss - 1], radius=int(S * ss * .22), fill="#F7F6F2")
+    k, ox, oy = S * ss * .9 / 56, S * ss * .05 - 4 * S * ss * .9 / 56, S * ss * .5 - 24 * S * ss * .9 / 56
+    def bez(p0, c, n=30):
+        pts = [p0] + c
+        return [tuple((1-t)**3*pts[0][i] + 3*(1-t)**2*t*pts[1][i] + 3*(1-t)*t**2*pts[2][i] + t**3*pts[3][i] for i in (0, 1))
+                for t in [j / n for j in range(n + 1)]]
+    for warna, p0, a, b, _ in _DAUN:
+        up = bez(p0, a); lo = bez(up[-1], b)
+        dr.polygon([(x * k + ox, y * k + oy) for x, y in up + lo], fill=warna)
+    return im.resize((S, S), Image.LANCZOS)
+
 DEKOR = f"""<svg class="ww-deco" width="360" height="190" viewBox="0 0 360 190">
 <path d="M10 190C30 80 110 10 210 4c10 90-60 170-200 186z" fill="{SOFT}" opacity=".55"/>
 <path d="M120 190C140 90 220 20 350 30c-20 90-90 160-230 160z" fill="{ORANYE}" opacity=".45"/></svg>"""
@@ -38,7 +71,6 @@ CSS = f"""<style>
 html,body,.stApp,[data-testid="stMarkdownContainer"]{{font-family:Inter,sans-serif;color:{NAVY}}}
 .stApp{{background:#F7F6F2}}
 h1,h2,h3,.ww-h{{font-family:'Plus Jakarta Sans',sans-serif!important;color:{NAVY};letter-spacing:-.01em}}
-h3{{border-left:4px solid {BIRU};padding-left:.6rem;font-size:1.15rem!important}}
 [data-testid="stHeader"]{{background:transparent}}
 .block-container{{padding-top:2rem;max-width:1200px}}
 [data-testid="stSidebar"]{{background:#FAF9F6;border-right:1px solid {BORDER};min-width:240px!important;max-width:240px!important}}
@@ -46,16 +78,10 @@ h3{{border-left:4px solid {BIRU};padding-left:.6rem;font-size:1.15rem!important}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]{{border-radius:12px;padding:.5rem .8rem;color:{NAVY};font-family:'Plus Jakarta Sans',sans-serif}}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover{{background:#EEF3FA}}
 [data-testid="stSidebar"] a[aria-current="page"]{{background:#DCE6F4!important;color:{BIRU}!important;font-weight:700}}
-.ww-brand{{text-align:left;margin:.2rem 0 1.2rem}} .ww-brand b{{font-family:'Plus Jakarta Sans';font-size:1.5rem;display:block;line-height:1.1}}
-.ww-brand span{{display:block;font-size:.8rem;letter-spacing:.12em;font-weight:600}} .ww-brand small{{color:{TEKS2};letter-spacing:.1em;font-size:.68rem}}
 .ww-side-foot{{margin-top:2rem;padding-top:1rem;border-top:1px solid {BORDER};font-size:.8rem;color:{TEKS2}}}
 .hero{{position:relative;padding:.2rem 0 1rem}} .hero h1{{font-size:2.8rem;line-height:1.05;font-weight:800;max-width:560px;margin:.2rem 0 .6rem;padding:0}}
 .hero p{{max-width:560px;color:{NAVY};margin:0}} .ww-deco{{position:absolute;right:0;top:-1rem;pointer-events:none}}
 .kicker{{color:{BIRU};font-size:.78rem;letter-spacing:.08em;font-weight:700}}
-.kpi{{display:flex;gap:.9rem;align-items:center;background:#fff;border:1px solid {BORDER};border-radius:16px;padding:1rem;transition:box-shadow .2s;height:100%}}
-.kpi:hover{{box-shadow:0 4px 14px rgba(32,43,70,.08)}}
-.kpi-i{{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex:none}}
-.kpi-l{{font-weight:600;font-size:.9rem}} .kpi-v{{font-size:1.7rem;font-weight:700;line-height:1.2}} .kpi-s{{color:{TEKS2};font-size:.8rem}}
 div[class*="st-key-card"]{{background:#fff;border:1px solid {BORDER};border-radius:16px;padding:.5rem .8rem;transition:box-shadow .2s}}
 div[class*="st-key-card"]:hover{{box-shadow:0 4px 14px rgba(32,43,70,.06)}}
 .pill{{display:inline-block;background:#EFEDE7;color:{TEKS2};border-radius:99px;padding:.1rem .6rem;font-size:.75rem}}
@@ -67,12 +93,25 @@ div[class*="st-key-card"]:hover{{box-shadow:0 4px 14px rgba(32,43,70,.06)}}
 [data-testid="stWidgetLabel"] p{{font-size:.76rem;font-weight:600;color:{TEKS2}}}
 div[data-baseweb="select"]>div{{border-radius:10px;border-color:{BORDER};min-height:42px;background:#fff}}
 div[class*="st-key-card_filter"]{{background:#FBFAF7;padding:.7rem 1rem .3rem}}
-.kpi{{min-height:100px}}
 .hero.small h1{{font-size:2rem;margin:.1rem 0 .3rem}} .hero.small .ww-deco{{width:200px;opacity:.7}} .hero.small p{{color:{TEKS2}}}
 .badge{{display:inline-block;border-radius:99px;padding:.15rem .7rem;font-size:.78rem;font-weight:600}}
 .empty{{text-align:center;color:{TEKS2};padding:2rem;border:1px dashed {BORDER};border-radius:14px;background:#fff}}
 .cap{{color:{TEKS2};font-size:.8rem}}
 [data-testid="stExpander"]{{background:#fff;border:1px solid {BORDER};border-radius:14px}}
+.kpi{{background:#fff;border:1px solid {BORDER};border-radius:16px;padding:.85rem 1rem;height:124px;display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s}}
+.kpi:hover{{box-shadow:0 4px 14px rgba(32,43,70,.08)}}
+.kpi-h{{display:flex;align-items:center;gap:.55rem}} .kpi-i{{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}}
+.kpi-l{{font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.kpi-v{{font-size:1.65rem;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.kpi-s{{color:{TEKS2};font-size:.78rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.sec{{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .15rem}} .sec-t{{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.05rem;color:{NAVY}}}
+.sec-s{{color:{TEKS2};font-size:.82rem;margin-bottom:.5rem}}
+.legend{{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;background:#FBFAF7;border:1px solid {BORDER};border-radius:10px;padding:.45rem .8rem;margin:.3rem 0 .4rem;font-size:.8rem}}
+.legend b{{color:{NAVY}}} .chip{{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}}
+.ln{{display:inline-block;width:22px;border-top:2px solid {NAVY};margin-right:.35rem;vertical-align:3px}} .ln.dot{{border-top-style:dotted}}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,.stCaption,details summary p,.stButton button,.stDownloadButton button,label p{{font-family:Inter,sans-serif!important}}
+.ww-logo{{display:flex;align-items:center;gap:.7rem;margin:.1rem 0 1.3rem}} .ww-logo .t b{{font-family:'Plus Jakarta Sans';font-size:1.45rem;display:block;line-height:1.05}}
+.ww-logo .t span{{display:block;font-size:.72rem;letter-spacing:.14em;font-weight:700}} .ww-logo .t small{{color:{TEKS2};letter-spacing:.12em;font-size:.64rem}}
 @media (max-width:900px){{.hero h1{{font-size:2rem!important}} .ww-deco{{display:none}} .block-container{{padding-left:1rem;padding-right:1rem}}}}
 </style>"""
 
@@ -90,18 +129,30 @@ def persen(x, d=1):
 def _md(t):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
 
-def sidebar():
+def _aktif():
+    for fr in inspect.stack()[1:6]:
+        nama = Path(fr.filename).name
+        for i, (path, _, _) in enumerate(NAV):
+            if Path(path).name == nama:
+                return i + 1
+    return 0
+
+def sidebar(aktif=0):
     with st.sidebar:
-        st.markdown(f'<div class="ww-brand">{LOGO}<b>WasteWise</b><span>INDONESIA</span><small>DATA STUDIO</small></div>',
+        st.markdown(f'<div class="ww-logo">{LOGO}<div class="t"><b>WasteWise</b><span>INDONESIA</span><small>DATA STUDIO</small></div></div>',
                     unsafe_allow_html=True)
-        for path, nama, ikon in NAV:
-            st.page_link(path, label=nama, icon=ikon)
-        st.markdown(f'<div class="ww-side-foot"><b>SIPSN KLHK</b><br>Sumber Data<br><br>v1.0.0</div>', unsafe_allow_html=True)
+        with st.container(key="ww_nav"):
+            for path, nama, ikon in NAV:
+                st.page_link(path, label=nama, icon=ikon)
+        if aktif:
+            st.markdown(f"<style>.st-key-ww_nav>div:nth-child({aktif}) a{{background:#DCE6F4!important;color:{BIRU}!important;font-weight:700}}"
+                        f".st-key-ww_nav>div:nth-child({aktif}) a *{{color:{BIRU}!important}}</style>", unsafe_allow_html=True)
+        st.markdown('<div class="ww-side-foot"><b>SIPSN KLHK</b><br>Sumber Data<br><br>v1.0.0</div>', unsafe_allow_html=True)
 
 def setup(judul, ikon="♻️", kicker="WASTEWISE DATA STUDIO", deskripsi="", tab=None, hero=False):
-    st.set_page_config(page_title=f"{tab or judul} · WasteWise Indonesia", page_icon=ikon, layout="wide")
+    st.set_page_config(page_title=JUDUL_TAB, page_icon=favicon(), layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
-    sidebar()
+    sidebar(_aktif())
     st.markdown(f'<div class="hero{"" if hero else " small"}">{DEKOR}<div class="kicker">{kicker}</div><h1>{judul}</h1>'
                 f'{f"<p>{deskripsi}</p>" if deskripsi else ""}</div>', unsafe_allow_html=True)
 
@@ -111,15 +162,32 @@ def kartu():
     _n[0] += 1
     return st.container(border=True, key=f"card_{_n[0]}")
 
-def section(judul, n=None):
-    pill = f' <span class="pill">{n}</span>' if n else ""
-    st.markdown(f"### {judul}{pill}", unsafe_allow_html=True)
+def section(judul, n=None, sub=None):
+    pill = f'<span class="pill">{n}</span>' if n else ""
+    st.markdown(f'<div class="sec"><span class="sec-t">{judul}</span>{pill}</div>'
+                + (f'<div class="sec-s">{sub}</div>' if sub else ""), unsafe_allow_html=True)
 
 def kpi(label, nilai, satuan="", ikon="📊", warna="cobalt"):
     solid, pastel = AKSEN[warna]
-    st.markdown(f'<div class="kpi"><div class="kpi-i" style="background:{pastel};color:{solid}">{ikon}</div>'
-                f'<div><div class="kpi-l">{label}</div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div></div>',
+    st.markdown(f'<div class="kpi"><div class="kpi-h"><span class="kpi-i" style="background:{pastel};color:{solid}">{ikon}</span>'
+                f'<span class="kpi-l">{label}</span></div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div>',
                 unsafe_allow_html=True)
+
+def warna_legend(items, judul="Cara membaca warna"):
+    """items: [(hex_atau_'garis'/'putus', penjelasan)]"""
+    h = ""
+    for k, t in items:
+        mark = f'<span class="ln"></span>' if k == "garis" else f'<span class="ln dot"></span>' if k == "putus" else f'<span class="chip" style="background:{k}"></span>'
+        h += f"<span>{mark}{t}</span>"
+    st.markdown(f'<div class="legend"><b>{judul}:</b>{h}</div>', unsafe_allow_html=True)
+
+def intinya(teks):
+    st.markdown(f'<div class="banner info" style="margin:.2rem 0 .5rem"><b>Intinya</b> &nbsp;{_md(teks)}</div>', unsafe_allow_html=True)
+
+def plot(fig, tinggi=None):
+    if tinggi:
+        gaya(fig, tinggi)
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 def kmetric(col, label, nilai, satuan="", ikon="📊", warna="cobalt"):
     """KPI di dalam kolom (pengganti st.metric)."""
@@ -157,7 +225,7 @@ def tabel(df, desimal=None, tinggi=None, na="tidak ada di data SIPSN"):
 
 def unduh(df, nama, label=None):
     st.download_button(label or f"Unduh {nama}.csv", df.to_csv(index=False).encode("utf-8"),
-                       f"{nama}.csv", "text/csv", key=f"dl_{nama}")
+                       f"{nama}.csv", "text/csv", key=f"dl_{nama}", width="stretch")
 
 def batasan():
     with st.expander("Batasan yang perlu diingat"):
@@ -184,10 +252,10 @@ def footer():
 
 def gaya(fig, tinggi=380):
     fig.update_layout(separators=",.", height=tinggi, template="plotly_white", colorway=PALET,
-                      paper_bgcolor="#fff", plot_bgcolor="#fff", margin=dict(l=10, r=10, t=40, b=10),
+                      paper_bgcolor="#fff", plot_bgcolor="#fff", margin=dict(l=10, r=10, t=56, b=10),
                       font=dict(family="Inter, sans-serif", size=13, color=NAVY),
                       hoverlabel=dict(bgcolor=NAVY, font_color="#fff", font_family="Inter"),
-                      legend=dict(orientation="h", y=-0.2))
+                      legend=dict(orientation="h", y=-0.22, x=0))
     fig.update_xaxes(gridcolor="#EFEDE7", zeroline=False); fig.update_yaxes(gridcolor="#EFEDE7", zeroline=False)
     return fig
 

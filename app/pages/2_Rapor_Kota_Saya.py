@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
+from components import (intinya, LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
                         gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE, ABU)
 
 setup("Rapor Kota Saya", "📍", "ANALISIS · PROFIL DAERAH",
@@ -37,28 +37,40 @@ if pd.notna(r.peringkat_persen_kelola):
 
 c1, c2 = st.columns([3, 2])
 with c1, kartu():
-    section("Komposisi sampah", "1 daerah")
+    section("Komposisi sampah", "1 daerah", "Berapa persen tiap jenis sampah dari seluruh sampah di daerah ini.")
     if pd.notna(r.komposisi_jumlah):
         v = [r[j] for j in JENIS]
-        fig = go.Figure(go.Bar(x=v, y=JENIS, orientation="h", marker_color=[ORANYE if j == r.jenis_dominan else BIRU for j in JENIS],
-                               text=[f"{num(x, 1)}%" for x in v], textposition="outside"))
-        fig.update_yaxes(autorange="reversed"); fig.update_xaxes(title="% dari timbulan", range=[0, max(v) * 1.2])
-        st.plotly_chart(gaya(fig, 340), width="stretch")
+        urut = sorted(JENIS, key=lambda j: r[j])
+        intinya(f"Jenis sampah terbanyak di {kab} adalah **{str(r.jenis_dominan).lower()}** ({persen(r.jenis_dominan_pct)} dari seluruh sampah).")
+        fig = go.Figure()
+        for nama, warna, ada in [("Jenis terbanyak", ORANYE, lambda j: j == r.jenis_dominan), ("Jenis lain", BIRU, lambda j: j != r.jenis_dominan)]:
+            js = [j for j in JENIS if ada(j)]
+            fig.add_bar(x=[r[j] for j in js], y=js, orientation="h", name=nama, marker_color=warna,
+                        text=[f"{num(r[j], 1)}%" for j in js], textposition="outside", hovertemplate="%{y}: %{x:.1f}%<extra></extra>")
+        fig.update_layout(barmode="overlay"); fig.update_yaxes(categoryorder="array", categoryarray=urut)
+        fig.update_xaxes(title="% dari timbulan", range=[0, max(v) * 1.2])
+        plot(fig, 360)
         st.caption(f"Data komposisi tahun {int(r.tahun_komposisi_valid)}. Jenis dominan: {r.jenis_dominan} ({persen(r.jenis_dominan_pct)}).")
     else:
         st.info("Komposisi tidak tersedia (" + TIDAK_ADA + ").")
 with c2, kartu():
-    section("Capaian terkelola per tahun", "1 daerah")
+    section("Capaian terkelola per tahun", "1 daerah", "Persen sampah terkelola di daerah ini, tiap tahun.")
     f = fc[fc.id_kabkota == r.id_kabkota].set_index("tahun")
+    ada = sorted(int(t) for t in f.index)
+    intinya(f"Data capaian tersedia untuk **{len(ada)} dari 5 tahun**" + (f"; tahun terakhir ({ada[-1]}) {persen(f.persen_kelola[ada[-1]])} terkelola." if ada else "."))
     th = [int(t) for t in sorted(fc.tahun.unique())]
     y = [f.persen_kelola.get(t) if t in f.index else None for t in th]
-    fig = go.Figure(go.Bar(x=[str(t) for t in th], y=y, marker_color=[BIRU if t < 2023 else ORANYE for t in th],
-                           hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
+    fig = go.Figure()
+    for nama, warna, ada in [("2020–2022 (definisi lama)", LAMA, lambda t: t < 2023), ("2023–2024 (definisi baru)", BARU, lambda t: t >= 2023)]:
+        ts = [t for t in th if ada(t) and t in f.index]
+        fig.add_bar(x=[str(t) for t in ts], y=[f.persen_kelola[t] for t in ts], name=nama, marker_color=warna,
+                    hovertemplate="%{x}: %{y:.1f}%<extra></extra>")
+    fig.update_xaxes(categoryorder="array", categoryarray=[str(t) for t in th])
     if 2023 in th:
         fig.add_vline(x=th.index(2023) - 0.5, line_dash="dash", line_color="grey", annotation_text="perubahan struktur data", annotation_position="top")
     fig.update_yaxes(title="% terkelola", rangemode="tozero")
-    st.plotly_chart(gaya(fig, 340), width="stretch")
-    st.caption(f"Tahun tanpa batang = {TIDAK_ADA}. Biru 2020–2022 dan oranye 2023–2024 memakai struktur data berbeda, jadi tidak dibandingkan langsung.")
+    plot(fig, 360)
+    st.caption(f"Tahun tanpa batang = {TIDAK_ADA}. Biru (2020–2022) dan ungu (2023–2024) memakai definisi data berbeda, jadi tinggi batangnya tidak dibandingkan langsung.")
 
 with kartu():
     section("Ketersediaan data per tahun")
