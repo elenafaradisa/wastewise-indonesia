@@ -8,8 +8,8 @@ from __future__ import annotations
 import os
 from datetime import datetime, timedelta
 
-from airflow.providers.standard.operators.bash import BashOperator
-from airflow.sdk import DAG
+from airflow.providers.standard.operators.bash import BashOperator # type: ignore
+from airflow.sdk import DAG # type: ignore
 
 REPO = os.environ.get("WASTEWISE_HOME", "/opt/wastewise")
 PY = os.environ.get("WASTEWISE_PYTHON", "/opt/wastewise-venv/bin/python")
