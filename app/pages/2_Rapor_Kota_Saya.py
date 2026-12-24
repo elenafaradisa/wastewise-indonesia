@@ -85,7 +85,6 @@ with kartu():
     if pd.notna(r.jenis_dominan):
         st.write(f"Karena jenis sampah terbanyak adalah **{str(r.jenis_dominan).lower()}**, daerah dengan komposisi serupa biasanya "
                  "mulai dari pemilahan jenis tersebut di sumbernya.")
-        st.caption("Ini saran umum, bukan hasil yang dijamin.")
-    st.caption("Saran tidak berasal dari kelompok daerah dan tidak mengklaim hasil.")
+    st.caption("Saran ini bersifat umum, tidak berasal dari kelompok daerah, dan bukan hasil yang dijamin.")
 
 batasan(); footer()
