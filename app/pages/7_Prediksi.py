@@ -8,7 +8,6 @@ from components import (plot,
     JENIS,
     ORANYE,
     batasan,
-    cara_membaca,
     filter_panel,
     footer,
     info,
@@ -147,8 +146,4 @@ with kartu():
         st.caption(f"Batas kelas tahun {th}: persen terkelola {persen(x.median_tahun.iloc[0])} (median semua daerah di data model).")
     unduh(dt.drop(columns=["porsi_tpa_sanitary"]), "klasifikasi_data")
 
-cara_membaca("Daerah dibagi dua kelas: **tinggi** bila persen terkelolanya di atas median tahun itu, **rendah** bila di bawahnya. "
-             "Model hanya memakai data 2023–2024 dan daerah dengan komposisi sampah valid. Kemampuan model sedang "
-             f"(AUC {num(utama.auc_mean, 2)}), jadi perkiraan bisa keliru untuk daerah tertentu. Fitur jenis TPA tidak dipakai "
-             "pada model utama karena berkaitan langsung dengan cara persen terkelola dihitung.")
 batasan(); footer()

@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (intinya, LAMA, BARU, plot, setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
+from components import (intinya, LAMA, BARU, plot, setup, kartu, section, kpi_row, filter_panel, tabel, badge, batasan, footer,
                         num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE)
 
 setup("Rapor Kota Saya", "📍", "ANALISIS · PROFIL DAERAH",
@@ -88,6 +88,4 @@ with kartu():
         st.caption("Ini saran umum, bukan hasil yang dijamin.")
     st.caption("Saran tidak berasal dari kelompok daerah dan tidak mengklaim hasil.")
 
-cara_membaca("Rapor memakai data terakhir yang tersedia untuk tiap daerah, jadi tahunnya bisa berbeda antardaerah. "
-             "Data kosong berarti tidak ada di data SIPSN, bukan nol.")
 batasan(); footer()

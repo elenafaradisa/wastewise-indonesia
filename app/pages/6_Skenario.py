@@ -1,8 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, peringatan, cara_membaca,
-                        batasan, footer, num, BIRU)
+from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, peringatan, batasan, footer, num, BIRU)
 
 setup("Simulasi Potensi Pengomposan", "🎚️", "ANALISIS · SKENARIO",
       "Perkirakan berapa ton sisa makanan yang bisa menjadi kompos pada beberapa asumsi porsi pengomposan.")
@@ -44,6 +43,4 @@ with kartu():
             "sisa_makanan_ton": "Sisa makanan (ton)", "potensi_ton": "Potensi (ton)", "asumsi": "Asumsi"}),
             {"Timbulan (ton)": 0, "Sisa makanan (%)": 1, "Sisa makanan (ton)": 0, "Potensi (ton)": 0}, 380)
 
-cara_membaca(f"Skenario menghitung berapa ton sisa makanan yang bisa menjadi kompos jika {int(porsi)}% dari sisa makanan dikompos. "
-             "Ini hitungan sederhana tanpa biaya, fasilitas, dan kemauan warga, dan hanya mencakup daerah dengan data yang cukup.")
 batasan(); footer()

@@ -2,7 +2,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, info, batasan, footer, plot, num, TIDAK_ADA, BIRU, ORANYE, SKALA)
+from components import (setup, kartu, section, kpi_row, filter_panel, batasan, footer, plot, num, TIDAK_ADA, BIRU, ORANYE, SKALA)
 
 setup("Memahami kondisi sampah Indonesia.", "♻️", "RINGKASAN NASIONAL",
       "Jelajahi data pengelolaan sampah kabupaten/kota berdasarkan data SIPSN KLHK 2020–2024.", hero=True)
@@ -11,13 +11,12 @@ cak = gold("cakupan_data")
 terbaru = int(nas["tahun"].max())
 
 with filter_panel():
-    c = st.columns([1, 3])
+    c = st.columns([1, 3], vertical_alignment="bottom")
     tahun = c[0].selectbox("Tahun data", sorted(nas["tahun"], reverse=True), index=0)
-    c[1].markdown(f'<div class="cap" style="padding-top:1.6rem">Angka di kartu dan grafik menyoroti tahun {tahun}.</div>', unsafe_allow_html=True)
+    c[1].caption(f"Angka di kartu dan grafik menyoroti tahun {tahun}. Data SIPSN tersedia {int(nas.tahun.min())}–{terbaru}.")
 r = nas[nas["tahun"] == tahun].iloc[0]
 kpi_row([("Timbulan sampah", num(r.timbulan_juta_ton), "juta ton, dari daerah yang melapor", "scale", "cobalt"),
          ("Daerah melapor", num(r.n_daerah_melapor, 0), "kabupaten/kota ada di data", "location_on", "apricot"),
-         ("Tahun data terbaru", terbaru, "data SIPSN tersedia", "calendar_month", "lavender"),
          ("Panel tetap", num(r.dalam_panel_tetap, 0), "daerah melapor di 5 tahun", "inventory_2", "teal")])
 
 with kartu():
@@ -64,6 +63,4 @@ for i, (p, nama, tanya, ik) in enumerate(hal):
     with cols[i % 4], kartu():
         st.page_link(p, label=f"**{nama}**", icon=ik, width="stretch")
         st.caption(tanya)
-info("Cara membaca data", "Cakupan pelaporan dapat bervariasi antar tahun dan antar daerah. Sejak 2023 struktur data berubah, "
-     "dan tanpa data berarti tidak ada di data SIPSN, bukan nol.")
 batasan(); footer()

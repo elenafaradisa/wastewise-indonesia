@@ -194,7 +194,7 @@ def kpi(label, nilai, satuan="", ikon="bar_chart", warna="cobalt"):
                 f'<span class="kpi-l">{label}</span></div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div>',
                 unsafe_allow_html=True)
 
-def warna_legend(items, judul="Cara membaca warna"):
+def warna_legend(items, judul="Warna"):
     """items: [(hex_atau_'garis'/'putus', penjelasan)]"""
     h = ""
     for k, t in items:
@@ -249,6 +249,7 @@ def unduh(df, nama, label=None):
                        f"{nama}.csv", "text/csv", key=f"dl_{nama}", width="stretch")
 
 def batasan():
+    """Kotak batasan data (sama di semua halaman)."""
     with st.container(key="ww_batasan"), st.expander("Batasan yang perlu diingat", icon=":material/report:"):
         st.markdown(
             "- Angka timbulan sebagian bisa berupa estimasi daerah, bukan pengukuran langsung.\n"
@@ -265,6 +266,7 @@ def peringatan(teks, **_):
     st.markdown(f'<div class="banner warn">{_md(teks)}</div>', unsafe_allow_html=True)
 
 def cara_membaca(teks):
+    """Lama: kotak biru terpisah. Sekarang isinya masuk ke batasan(cara=...); dipertahankan agar kode lama tetap jalan."""
     info("Cara membaca dan keterbatasan", teks)
 
 def footer():

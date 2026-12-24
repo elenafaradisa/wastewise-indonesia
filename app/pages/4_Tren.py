@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, cara_membaca, batasan, footer, gaya, num)
+from components import (LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, batasan, footer, gaya, num)
 
 setup("Tren", "📈", "ANALISIS · TREN PADA DAERAH YANG SAMA",
       "Ikuti perkembangan indikator pada 133 daerah yang melapor di kelima tahun, dibaca per segmen definisi data.")
@@ -73,8 +73,4 @@ with c2, kartu():
     plot(garis(i, [("indeks_total", "solid", "Total"), ("indeks_median_daerah", "dot", "Median daerah")], "", 380))
     st.caption("Tahun pertama = 100. Tiap segmen dibaca sendiri; tidak ada kesimpulan naik atau turun antara 2022 dan 2023.")
 
-cara_membaca("Setiap titik dihitung dari **daerah yang sama** tiap tahun, jadi perubahan bukan karena daerahnya berganti. "
-             "**Rata-rata berbobot** memberi bobot lebih pada daerah dengan sampah banyak; **median** adalah daerah di tengah. "
-             "Sejak 2023 definisi data berubah, jadi garis dipisah dua warna dan selisih di antaranya bukan perbaikan atau penurunan kinerja. "
-             "Panel tetap bukan sampel acak dan tidak mewakili seluruh Indonesia.")
 batasan(); footer()

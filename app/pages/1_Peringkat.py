@@ -2,8 +2,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, cara_membaca,
-                        batasan, footer, num, BIRU, ABU)
+from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, batasan, footer, num, BIRU, ABU)
 
 setup("Peringkat", "🏆", "ANALISIS · PERINGKAT DAN KESENJANGAN",
       "Bandingkan persen sampah terkelola dan daur ulang antarprovinsi dan antardaerah, tahun demi tahun.")
@@ -80,7 +79,4 @@ with kartu():
     st.caption("P10 dan P90 = daerah di urutan 10% terbawah dan 10% teratas. Rasio P90/P10 tidak ditampilkan karena tidak stabil "
                "saat P10 mendekati nol; dipakai selisih P90−P10.")
 
-cara_membaca("Peringkat hanya membandingkan daerah dalam tahun yang sama. Rata-rata berbobot (memperhitungkan besar timbulan) "
-             "dan median daerah menjawab hal berbeda, jadi keduanya perlu dilihat. Provinsi berlabel 'data terbatas' sebaiknya "
-             "tidak dibaca sebagai penilaian kinerja.")
 batasan(); footer()

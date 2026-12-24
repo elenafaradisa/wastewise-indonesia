@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (plot, gaya, setup, kartu, section, kpi_row, tabel, peringatan, cara_membaca, batasan, footer, num, PALET)
+from components import (plot, gaya, setup, kartu, section, kpi_row, tabel, peringatan, batasan, footer, num, PALET)
 
 setup("Tipologi", "🧩", "ANALISIS · PENGELOMPOKAN DAERAH",
       "Lihat kabupaten/kota yang memiliki karakteristik sampah serupa. Ini pengelompokan deskriptif, bukan penilaian.")
@@ -48,6 +48,4 @@ with kartu():
                            "silhouette": "Silhouette", "ari_vs_utama": "ARI vs utama"})
     tabel(s, {"n daerah": 0, "n sama dengan utama": 0, "Silhouette": 3, "ARI vs utama": 3})
 
-cara_membaca("Kelompok hanya merangkum daerah yang mirip dalam data. Tidak ada saran tindakan yang diturunkan dari kelompok ini, "
-             "dan hasilnya tidak untuk menilai baik-buruknya suatu daerah. Daerah tanpa komposisi sampah yang valid belum dikelompokkan.")
 batasan(); footer()

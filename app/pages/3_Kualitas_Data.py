@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (plot, gaya, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, cara_membaca, batasan,
+from components import (plot, gaya, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, batasan,
                         footer, num, BIRU, ORANYE, LAV, TEAL, ABU)
 
 setup("Kualitas Data", "🛡️", "ANALISIS · KUALITAS DATA",
@@ -13,12 +13,13 @@ an = an.assign(aturan=an.aturan.map(lambda a: LABEL.get(a, str(a).replace("_", "
 
 th = sorted(cak.tahun.unique())
 with filter_panel():
-    c = st.columns([2, 2, 3], vertical_alignment="bottom")
-    lingkup = c[0].selectbox("Catatan perlu dilihat", ["Semua tahun", "Pilih tahun"])
-    tahun = c[1].selectbox("Tahun", th, index=len(th) - 1) if lingkup == "Pilih tahun" else th[-1]
-    ket = (f"Kelengkapan dan catatan: tahun {tahun}" if lingkup == "Pilih tahun" else
+    pilih = st.session_state.get("kd_lingkup") == "Pilih tahun"
+    c = st.columns([2, 2, 3] if pilih else [2, 5], vertical_alignment="bottom")   # tanpa kolom tahun, keterangan memakai sisa lebar
+    lingkup = c[0].selectbox("Catatan perlu dilihat", ["Semua tahun", "Pilih tahun"], key="kd_lingkup")
+    tahun = c[1].selectbox("Tahun", th, index=len(th) - 1) if pilih else th[-1]
+    ket = (f"Kelengkapan dan catatan: tahun {tahun}" if pilih else
            f"Catatan: {th[0]}–{th[-1]} · Kelengkapan: {tahun} (terbaru)")
-    c[2 if lingkup == "Pilih tahun" else 1].caption(ket)
+    c[-1].caption(ket)
 y = sw[sw.tahun == tahun]; a = an[an.tahun == tahun] if lingkup == "Pilih tahun" else an
 if y.empty:
     kosong(); st.stop()
@@ -68,6 +69,4 @@ with kartu():
         with col:
             unduh(gold(nama), nama)
 
-cara_membaca("Halaman ini menunjukkan kelengkapan data tiap provinsi. Cakupan rendah berarti datanya tidak ada atau tidak "
-             "dipublikasikan di SIPSN, bukan berarti daerahnya tidak mengelola sampah.")
 batasan(); footer()
