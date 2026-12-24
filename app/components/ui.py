@@ -105,6 +105,7 @@ div[class*="st-key-card_filter"]{{background:#EEF2F8;border-color:#D5DFEE;paddin
 .badge{{display:inline-block;border-radius:99px;padding:.15rem .7rem;font-size:.78rem;font-weight:600}}
 .empty{{text-align:center;color:{TEKS2};padding:2rem;border:1px dashed {BORDER};border-radius:14px;background:#fff}}
 .cap{{color:{TEKS2};font-size:.8rem}}
+.ww-ket{{display:flex;align-items:center;height:42px;margin-bottom:1rem;color:{TEKS2};font-size:.88rem;line-height:1.3}}
 [data-testid="stExpander"]{{background:#fff;border:1px solid #E3DFD6;border-radius:14px}}
 [data-testid="stExpander"] details,[data-testid="stExpander"] summary{{background:#fff!important;color:{NAVY}!important;border-radius:14px}}
 [data-testid="stExpander"] summary:hover{{background:#EEF2F8!important}}
@@ -220,6 +221,10 @@ def kpi_row(items):
     for col, it in zip(st.columns(len(items)), items):
         kmetric(col, *it)
     st.write("")
+
+def ket_filter(col, teks):
+    """Keterangan di samping kotak pilihan, sejajar tengah dengan kotaknya (pakai kolom vertical_alignment="bottom")."""
+    col.markdown(f'<div class="ww-ket">{teks}</div>', unsafe_allow_html=True)
 
 def filter_panel():
     """Wadah filter seragam; pakai: with filter_panel(): ..."""

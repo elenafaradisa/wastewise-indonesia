@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (plot, gaya, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, batasan,
+from components import (ket_filter, plot, gaya, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, batasan,
                         footer, num, BIRU, ORANYE, LAV, TEAL, ABU)
 
 setup("Kualitas Data", "🛡️", "ANALISIS · KUALITAS DATA",
@@ -19,7 +19,7 @@ with filter_panel():
     tahun = c[1].selectbox("Tahun", th, index=len(th) - 1) if pilih else th[-1]
     ket = (f"Kelengkapan dan catatan: tahun {tahun}" if pilih else
            f"Catatan: {th[0]}–{th[-1]} · Kelengkapan: {tahun} (terbaru)")
-    c[-1].caption(ket)
+    ket_filter(c[-1], ket)
 y = sw[sw.tahun == tahun]; a = an[an.tahun == tahun] if lingkup == "Pilih tahun" else an
 if y.empty:
     kosong(); st.stop()

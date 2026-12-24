@@ -2,7 +2,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, batasan, footer, plot, num, TIDAK_ADA, BIRU, ORANYE, SKALA)
+from components import (ket_filter, setup, kartu, section, kpi_row, filter_panel, batasan, footer, plot, num, TIDAK_ADA, BIRU, ORANYE, SKALA)
 
 setup("Memahami kondisi sampah Indonesia.", "♻️", "RINGKASAN NASIONAL",
       "Jelajahi data pengelolaan sampah kabupaten/kota berdasarkan data SIPSN KLHK 2020–2024.", hero=True)
@@ -13,7 +13,7 @@ terbaru = int(nas["tahun"].max())
 with filter_panel():
     c = st.columns([1, 3], vertical_alignment="bottom")
     tahun = c[0].selectbox("Tahun data", sorted(nas["tahun"], reverse=True), index=0)
-    c[1].caption(f"Angka di kartu dan grafik menyoroti tahun {tahun}. Data SIPSN tersedia {int(nas.tahun.min())}–{terbaru}.")
+    ket_filter(c[1], f"Angka di kartu dan grafik menyoroti tahun {tahun}. Data SIPSN tersedia {int(nas.tahun.min())}–{terbaru}.")
 r = nas[nas["tahun"] == tahun].iloc[0]
 kpi_row([("Timbulan sampah", num(r.timbulan_juta_ton), "juta ton, dari daerah yang melapor", "scale", "cobalt"),
          ("Daerah melapor", num(r.n_daerah_melapor, 0), "kabupaten/kota ada di data", "location_on", "apricot"),
