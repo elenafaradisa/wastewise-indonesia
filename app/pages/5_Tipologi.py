@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (plot, setup, kartu, section, kpi_row, tabel, peringatan, cara_membaca, batasan, footer, num, PALET)
+from components import (plot, gaya, setup, kartu, section, kpi_row, tabel, peringatan, cara_membaca, batasan, footer, num, PALET)
 
 setup("Tipologi", "🧩", "ANALISIS · PENGELOMPOKAN DAERAH",
       "Lihat kabupaten/kota yang memiliki karakteristik sampah serupa. Ini pengelompokan deskriptif, bukan penilaian.")
@@ -22,7 +22,8 @@ with kartu():
     fig = px.scatter(d, x="pca_1", y="pca_2", color="Kelompok", color_discrete_sequence=PALET, hover_name="kabkota",
                      hover_data={"provinsi": True, "pca_1": False, "pca_2": False, "Kelompok": False})
     fig.update_xaxes(title="Komponen utama 1"); fig.update_yaxes(title="Komponen utama 2")
-    plot(fig, 460)
+    gaya(fig, 540).update_layout(legend=dict(orientation="v", y=-0.18, x=0, yanchor="top", title=None))   # nama kelompok panjang
+    plot(fig)
     st.caption("Sumbu hanya untuk gambar sebaran, bukan indikator. Jarak dua titik menunjukkan kemiripan; kelompok saling tumpang tindih.")
 
 with kartu():

@@ -87,7 +87,7 @@ status `perlu dicek` (kolom TPA dan luas RTH) jangan ditampilkan dengan satuan s
 9. Kualitas Data: tombol unduh (`st.download_button`) untuk `fact_*` dan `anomali_data`. Pemeriksaan data hanya
    "perlu dilihat", bukan "salah".
 10. Kotak "Cara membaca dan keterbatasan" di setiap halaman, bahasa awam. Format angka: `1,33 juta ton`, `7.415`.
-11. Cantumkan sumber: SIPSN KLHK, tanggal akses [ISI].
+11. Cantumkan sumber: SIPSN KLHK, tanggal akses 5 Desember 2026.
 
 ## 6. Hal yang perlu dihindari
 - Menghitung ulang klaster, peringkat, atau tren di aplikasi. Semua sudah ada di gold.

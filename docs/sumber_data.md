@@ -9,7 +9,8 @@ Seluruh dataset mentah (_raw data_) yang digunakan dalam proyek **WasteWise Indo
 - **Tautan Portal:** [https://sipsn.menlhk.go.id](https://sipsn.menlhk.go.id)
 - **Cakupan Spasial:** Kabupaten/Kota di seluruh provinsi di Indonesia
 - **Cakupan Temporal:** Tahun 2020 – 2024 (5 tahun)
-- **Format & Jumlah File:** Microsoft Excel (`.xlsx`), terdiri dari **25 file mentah** (5 domain data × 5 tahun) yang disimpan di direktori `data/raw_files/`.
+- **Tanggal Akses (Unduh):** 5 Desember 2026
+- **Format & Jumlah File:** Microsoft Excel (`.xlsx`), terdiri dari **25 file mentah** (5 domain data × 5 tahun) yang disimpan di direktori `data/source/<tahun>/` (tidak diunggah ke Git).
 
 ---
 

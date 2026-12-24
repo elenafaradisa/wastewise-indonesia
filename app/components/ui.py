@@ -10,7 +10,7 @@ from data_access import sumber_data
 JUDUL_TAB = "WasteWise | Indonesia Data Studio"
 LAMA, BARU = "#4169A8", "#A88BC4"   # definisi data 2020-2022 vs 2023-2024
 TIDAK_ADA = "tidak ada di data SIPSN"
-TANGGAL_AKSES = "[isi tanggal akses]"   # TODO: isi sesuai docs/sumber_data.md
+TANGGAL_AKSES = "5 Desember 2026"   # tanggal 25 file Excel diunduh dari SIPSN (docs/sumber_data.md)
 NAVY, BIRU, SOFT = "#202B46", "#4169A8", "#8DA9D2"
 ORANYE, PEACH, LAV, TEAL = "#F1A77F", "#F5D8BC", "#A88BC4", "#6D9B9B"
 ABU, TEKS2, BORDER = "#B9BDC7", "#7B8190", "#E8E5DF"
