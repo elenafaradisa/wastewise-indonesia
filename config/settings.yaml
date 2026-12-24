@@ -25,3 +25,12 @@ cluster:
 ranking:
   min_daerah_provinsi: 5
   bootstrap_n: 1000
+klasifikasi:
+  tahun: [2023, 2024]
+  seed: 42
+  n_fold: 5
+  n_estimators: 500
+  min_samples_leaf: 5
+  n_repeats_permutasi: 10
+  cek_n_baris: 577
+  cek_n_daerah: 343

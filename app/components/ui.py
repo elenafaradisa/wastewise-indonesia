@@ -26,7 +26,8 @@ NAV = [("Beranda.py", "Beranda", ":material/home:"),
        ("pages/3_Kualitas_Data.py", "Kualitas Data", ":material/verified_user:"),
        ("pages/4_Tren.py", "Tren", ":material/trending_up:"),
        ("pages/5_Tipologi.py", "Tipologi", ":material/widgets:"),
-       ("pages/6_Skenario.py", "Skenario", ":material/tune:")]
+       ("pages/6_Skenario.py", "Skenario", ":material/tune:"),
+       ("pages/7_Prediksi.py", "Prediksi", ":material/psychology:")]
 
 px.defaults.template = "plotly_white"
 px.defaults.color_discrete_sequence = PALET

@@ -54,6 +54,8 @@ with DAG(
     cluster = step("analisis_klaster", "src/wastewise/analysis/cluster.py",
                    "Klaster (sekitar 10 menit karena bootstrap).",
                    execution_timeout=timedelta(minutes=90))
+    klasifikasi = step("analisis_klasifikasi", "src/wastewise/analysis/klasifikasi.py",
+                       "Klasifikasi tingkat pengelolaan (Random Forest, validasi silang per daerah).")
     profil_kabkota = step("profil_kabkota", "src/wastewise/analysis/profil.py", "Profil per kab/kota.")
 
     uji_gold = step("uji_gold", "-m pytest -q tests",
@@ -62,6 +64,6 @@ with DAG(
                          "Muat semua tabel gold ke PostgreSQL schema gold.")
 
     registry >> raw >> [profil_data, clean]
-    clean >> gold >> [verifikasi_excel, quality, ranking, trend, scenario, cluster]
+    clean >> gold >> [verifikasi_excel, quality, ranking, trend, scenario, cluster, klasifikasi]
     [quality, ranking, cluster] >> profil_kabkota
-    [profil_data, verifikasi_excel, trend, scenario, profil_kabkota] >> uji_gold >> muat_postgres
+    [profil_data, verifikasi_excel, trend, scenario, klasifikasi, profil_kabkota] >> uji_gold >> muat_postgres

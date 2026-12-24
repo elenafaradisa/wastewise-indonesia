@@ -45,6 +45,9 @@ TABEL = {
     "status_data_wilayah": ("id_kabkota, tahun", "etl/quality.py", "Grid 475 daerah x 5 tahun: ada/tidaknya dan validitas data tiap tabel.", "Kualitas Data, Rapor Kota"),
     "cakupan_data": ("provinsi, tahun", "etl/quality.py", "Cakupan pelaporan per provinsi per tahun.", "Beranda, Kualitas Data"),
     "anomali_data": ("(satu baris per catatan)", "etl/quality.py", "Daftar catatan 'perlu dilihat' (261 catatan).", "Kualitas Data"),
+    "klasifikasi_data": ("id_kabkota, tahun", "analysis/klasifikasi.py", "Data model klasifikasi 2023-2024: fitur, kelas tinggi/rendah, dan peluang prediksi.", "Prediksi"),
+    "klasifikasi_evaluasi": ("model, set_fitur", "analysis/klasifikasi.py", "Performa model klasifikasi (validasi silang per daerah).", "Prediksi"),
+    "klasifikasi_fitur": ("fitur", "analysis/klasifikasi.py", "Kepentingan fitur model utama (permutation importance).", "Prediksi"),
     "profil_kabkota_terbaru": ("id_kabkota", "analysis/profil.py", "Satu baris per daerah: data terbaru, peringkat, komposisi, klaster, status.", "Rapor Kota"),
 }
 URUT = list(TABEL)

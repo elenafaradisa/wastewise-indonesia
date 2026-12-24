@@ -98,3 +98,15 @@ def test_profil_kabkota_terbaru():
     assert len(p) == 475 and p["id_kabkota"].is_unique
     assert int(p["dalam_panel_tetap"].sum()) == 133
     assert p["tahun_klaster"].notna().sum() == 281
+
+def test_klasifikasi():
+    d = read("klasifikasi_data")
+    assert len(d) == 577 and d["id_kabkota"].nunique() == 343
+    assert not d.duplicated(["id_kabkota", "tahun"]).any()
+    assert set(d["tahun"]) == {2023, 2024}  # satu rezim definisi
+    assert d["prob_tinggi"].between(0, 1).all()
+    e = read("klasifikasi_evaluasi").set_index("peran")
+    assert e.loc["utama", "set_fitur"] == "tanpa_tpa"  # model utama tanpa fitur TPA (aturan beku)
+    assert e.loc["utama", "auc_mean"] > e.loc["baseline", "auc_mean"] + 0.1
+    f = read("klasifikasi_fitur")
+    assert len(f) == 14 and "porsi_tpa_sanitary" not in set(f["fitur"])

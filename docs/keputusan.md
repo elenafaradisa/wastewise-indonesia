@@ -277,6 +277,48 @@ Bukti prosedur: aturan dan tafsirannya tercatat sebelum kode klaster ada dan seb
 - Tidak diekstrapolasi ke 65 daerah lain. Angka ini tidak boleh dijumlahkan dengan `jml_pengurangan_tahun`
   di Capaian, karena pengurangan yang sudah ada bisa mencakup sebagian pengomposan.
 
+### 2026-12-21, penambahan klasifikasi tingkat pengelolaan (penambahan analisis setelah pembekuan)
+- Alasan: dosen meminta komponen machine learning di luar analisis deskriptif. Ditambahkan sebagai analisis
+  baru; aturan peringkat, tren, klaster, dan skenario tidak berubah, dan tabel gold lama tidak berubah.
+- Urutan waktu (dicatat apa adanya): uji coba eksploratif dilakukan 2026-12-20 dengan pengaturan sedikit
+  berbeda (nilai kosong diisi -1, 300 pohon). Hasilnya: AUC sekitar 0,71 tanpa fitur TPA dan sekitar 0,88
+  dengan fitur TPA. Aturan di bawah ditulis setelah uji coba itu, sebelum `analysis/klasifikasi.py` dijalankan.
+- Aturan (parameter di `config/settings.yaml`, blok `klasifikasi`):
+  - Data: Capaian 2023-2024 (satu rezim definisi) dengan Komposisi valid; RTH dipakai bila `rth_valid`.
+    Data 2020-2022 tidak dipakai karena definisi berbeda.
+  - Target: 1 bila `persen_kelola` >= median tahun itu (di data model), 0 bila di bawahnya.
+  - Fitur utama (14): log timbulan harian, kota atau kabupaten, Jawa atau luar Jawa, log luas wilayah,
+    persen luas RTH, dan 9 jenis komposisi. Nilai kosong diisi median di dalam pipeline model,
+    ditambah penanda kosong. Ini hanya untuk model; data gold tidak diimputasi.
+  - Model utama: Random Forest tanpa fitur TPA (500 pohon, min_samples_leaf 5, seed 42), ditetapkan sebelum
+    skor dilihat, bukan dipilih karena skor tertinggi.
+  - Pembanding: Logistic Regression, baseline kelas terbanyak, dan Random Forest dengan porsi TPA sanitary.
+    Fitur TPA hanya pembanding karena kemungkinan bocor: sampah ke TPA sanitary ikut dihitung dalam
+    penanganan, yang merupakan bagian dari persen terkelola.
+  - Validasi: StratifiedGroupKFold 5 lipatan dengan kelompok `id_kabkota`, agar daerah yang sama (2023 dan
+    2024) tidak ada di data latih dan data uji sekaligus. Metrik: AUC (utama), F1, akurasi.
+  - Kepentingan fitur: permutation importance (penurunan AUC, 10 ulangan) pada data uji tiap lipatan.
+- Hasil (577 baris, 343 daerah, kelas 289 tinggi dan 288 rendah):
+  | Model | Fitur | Peran | AUC | F1 | Akurasi |
+  |---|---|---|---|---|---|
+  | Random Forest | tanpa TPA | utama | 0,689 ± 0,020 | 0,604 | 0,610 |
+  | Logistic Regression | tanpa TPA | pembanding | 0,654 ± 0,035 | 0,603 | 0,610 |
+  | Baseline kelas terbanyak | tanpa TPA | baseline | 0,500 | 0,667* | 0,501 |
+  | Random Forest | dengan porsi TPA | pembanding (kemungkinan kebocoran) | 0,878 ± 0,057 | 0,796 | 0,811 |
+
+  *F1 baseline tinggi semu karena model selalu menebak kelas "tinggi".
+- Fitur terpenting model utama: persen luas RTH (penurunan AUC 0,078), timbulan harian (0,037), dan luas
+  wilayah (0,029). Fitur lain, termasuk komposisi, mendekati 0.
+- Pemeriksaan fitur RTH (setelah hasil dilihat): persen luas RTH kosong pada 227 dari 577 baris (39%). Daerah
+  tanpa data RTH lebih jarang tergolong tinggi (35% dibanding 60% pada daerah dengan data RTH). Di antara daerah
+  dengan data RTH, median persen RTH kelas tinggi 0,82% dan kelas rendah 0,03% (uji Mann-Whitney p < 0,001).
+  Artinya, pengaruh fitur RTH berasal dari dua hal: nilai RTH dan ada-tidaknya data RTH. Yang kedua kemungkinan
+  mencerminkan kelengkapan pelaporan daerah, bukan RTH itu sendiri.
+- Batasan: kemampuan model sedang (AUC 0,69). Hasil dibaca sebagai asosiasi, bukan sebab-akibat. Model tidak
+  dipakai untuk menilai daerah atau memberi rekomendasi.
+- Tabel baru di gold: `klasifikasi_data`, `klasifikasi_evaluasi`, `klasifikasi_fitur`. Task baru di DAG
+  Airflow: `analisis_klasifikasi` (setelah `gold`, sebelum `uji_gold`). Tes baru: `test_klasifikasi`.
+
 ## 8. Persetujuan anggota
 - [ ] A
 - [ ] B

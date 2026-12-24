@@ -167,3 +167,32 @@ status_data_wilayah,rth_valid,True bila data RTH lolos aturan rth_valid.,boolean
 status_data_wilayah,sumber_terisi,True bila minimal satu kolom Sumber Sampah terisi.,boolean,quality.py,final,
 status_data_wilayah,status_lapor,'ada_di_data' atau 'tidak_ada_di_data' (Capaian).,kategori,quality.py,final,Tidak bisa dibedakan 'belum melapor' dari 'tidak dipublikasikan'; tulis 'tidak ada di data SIPSN'.
 status_data_wilayah,status_komposisi,"'valid', 'terisi_tidak_valid', 'kosong', atau 'tidak_ada_baris'.",kategori,quality.py,final,
+klasifikasi_data,median_tahun,Median persen terkelola pada tahun itu di data model; batas kelas tinggi/rendah.,%,analysis/klasifikasi.py,final,
+klasifikasi_data,kelas_aktual,"1 = persen terkelola >= median tahunnya (tinggi), 0 = di bawahnya (rendah).",kategori 0/1,analysis/klasifikasi.py,final,
+klasifikasi_data,luas_wa_kab_kota,Luas wilayah administrasi kab/kota (dari fact_rth).,km² (dugaan),SIPSN (RTH),perlu dicek,
+klasifikasi_data,kota,"1 bila nama daerah diawali 'Kota', 0 bila kabupaten.",kategori 0/1,analysis/klasifikasi.py,final,
+klasifikasi_data,jawa,1 bila provinsi berada di Pulau Jawa.,kategori 0/1,analysis/klasifikasi.py,final,
+klasifikasi_data,log_timbulan_harian,log(1 + timbulan harian); fitur model.,log ton/hari,analysis/klasifikasi.py,final,
+klasifikasi_data,log_luas_wilayah,log(1 + luas wilayah); fitur model. Kosong bila data RTH tidak ada.,log km² (dugaan),analysis/klasifikasi.py,final,
+klasifikasi_data,persen_luas_rth,Persen luas RTH terhadap luas wilayah; dikosongkan bila rth_valid = False. Fitur model.,%,SIPSN (RTH),final,
+klasifikasi_data,porsi_tpa_sanitary,"TPA sanitary / (sanitary + open dumping), 0-1. Hanya dipakai model pembanding karena kemungkinan bocor.",proporsi 0-1,analysis/klasifikasi.py,final,Jangan ditampilkan sebagai faktor penjelas.
+klasifikasi_data,prob_tinggi,"Peluang (0-1) daerah tergolong pengelolaan tinggi menurut model utama, dihitung saat daerah itu berada di data uji (out-of-fold).",peluang 0-1,analysis/klasifikasi.py,final,"Asosiasi, bukan penilaian atau sebab."
+klasifikasi_data,kelas_prediksi,"1 bila prob_tinggi >= 0,5.",kategori 0/1,analysis/klasifikasi.py,final,
+klasifikasi_data,prediksi_benar,True bila kelas_prediksi sama dengan kelas_aktual.,boolean,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,model,"Nama model: random_forest, logistic_regression, atau baseline_kelas_terbanyak.",kategori,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,set_fitur,tanpa_tpa (14 fitur) atau dengan_porsi_tpa (15 fitur).,kategori,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,peran,"utama, pembanding, baseline, atau pembanding (kemungkinan kebocoran).",kategori,analysis/klasifikasi.py,final,Model utama ditetapkan sebelum skor dilihat.
+klasifikasi_evaluasi,n_fitur,Jumlah fitur masukan.,fitur,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,auc_mean,"Rata-rata AUC pada 5 lipatan uji (0,5 = tebakan acak, 1 = sempurna).",skor 0-1,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,auc_sd,Simpangan baku AUC antarlipatan.,skor,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,f1_mean,"Rata-rata F1 kelas tinggi (ambang 0,5). Untuk baseline tinggi semu karena selalu menebak satu kelas.",skor 0-1,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,akurasi_mean,"Rata-rata akurasi (ambang 0,5).",proporsi 0-1,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,n_baris,Jumlah baris (daerah x tahun) di data model.,baris,analysis/klasifikasi.py,final,
+klasifikasi_evaluasi,n_fold,Jumlah lipatan validasi silang (dibagi per daerah).,lipatan,analysis/klasifikasi.py,final,
+klasifikasi_fitur,peringkat,Urutan kepentingan fitur (1 = paling berpengaruh pada model utama).,peringkat,analysis/klasifikasi.py,final,
+klasifikasi_fitur,fitur,Nama kolom fitur di klasifikasi_data.,teks,analysis/klasifikasi.py,final,
+klasifikasi_fitur,label,Nama fitur dalam bahasa awam.,teks,analysis/klasifikasi.py,final,
+klasifikasi_fitur,kepentingan_mean,Rata-rata penurunan AUC bila nilai fitur diacak (permutation importance) pada data uji tiap lipatan. Makin besar makin berpengaruh; sekitar 0 = tidak berpengaruh.,penurunan AUC,analysis/klasifikasi.py,final,"Berpengaruh pada model, bukan penyebab."
+klasifikasi_fitur,kepentingan_sd,Simpangan baku kepentingan antarlipatan.,penurunan AUC,analysis/klasifikasi.py,final,
+klasifikasi_fitur,median_tinggi,Median nilai fitur pada daerah kelas tinggi.,sesuai fitur,analysis/klasifikasi.py,final,
+klasifikasi_fitur,median_rendah,Median nilai fitur pada daerah kelas rendah.,sesuai fitur,analysis/klasifikasi.py,final,

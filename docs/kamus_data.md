@@ -33,9 +33,12 @@ Dibangun otomatis oleh `scripts/build_kamus.py`. Jangan edit file ini langsung: 
 | [status_data_wilayah](#status_data_wilayah) | 2.375 | 12 | id_kabkota, tahun | `etl/quality.py` | Grid 475 daerah x 5 tahun: ada/tidaknya dan validitas data tiap tabel. | Kualitas Data, Rapor Kota |
 | [cakupan_data](#cakupan_data) | 190 | 11 | provinsi, tahun | `etl/quality.py` | Cakupan pelaporan per provinsi per tahun. | Beranda, Kualitas Data |
 | [anomali_data](#anomali_data) | 261 | 9 | (satu baris per catatan) | `etl/quality.py` | Daftar catatan 'perlu dilihat' (261 catatan). | Kualitas Data |
+| [klasifikasi_data](#klasifikasi_data) | 577 | 27 | id_kabkota, tahun | `analysis/klasifikasi.py` | Data model klasifikasi 2023-2024: fitur, kelas tinggi/rendah, dan peluang prediksi. | Prediksi |
+| [klasifikasi_evaluasi](#klasifikasi_evaluasi) | 4 | 11 | model, set_fitur | `analysis/klasifikasi.py` | Performa model klasifikasi (validasi silang per daerah). | Prediksi |
+| [klasifikasi_fitur](#klasifikasi_fitur) | 14 | 7 | fitur | `analysis/klasifikasi.py` | Kepentingan fitur model utama (permutation importance). | Prediksi |
 | [profil_kabkota_terbaru](#profil_kabkota_terbaru) | 475 | 44 | id_kabkota | `analysis/profil.py` | Satu baris per daerah: data terbaru, peringkat, komposisi, klaster, status. | Rapor Kota |
 
-Total 24 tabel, 289 kolom; 12 kolom berstatus `perlu dicek`, 0 kolom belum ada arti.
+Total 27 tabel, 334 kolom; 13 kolom berstatus `perlu dicek`, 0 kolom belum ada arti.
 
 ## dim_wilayah
 
@@ -442,6 +445,72 @@ Daftar catatan 'perlu dilihat' (261 catatan). Kunci: `(satu baris per catatan)`.
 | `aturan` | str | 0,0 | sentinel_99999_99 | Jenis pemeriksaan: persen_di_luar_0_100, tpa_nol, persen_kelola_nol, rth_tidak_valid, komposisi_jumlah_di_luar_rentang, lonjakan_timbulan, sentinel_99999_99. | kategori | quality.py | final | Bendera = 'perlu dilihat', bukan 'salah'. |
 | `nilai` | float64 | 10,3 | 1e+05 | Nilai yang ditandai; artinya bergantung pada aturan (persen, rasio lonjakan, jumlah komposisi, atau 99999,99). Kosong untuk tpa_nol. | bergantung aturan | quality.py | final |  |
 | `keterangan` | str | 0,0 | nilai 99999,99 (penanda, bukan data) dik... | Penjelasan singkat bahasa awam untuk catatan ini. | teks | quality.py | final |  |
+
+## klasifikasi_data
+
+Data model klasifikasi 2023-2024: fitur, kelas tinggi/rendah, dan peluang prediksi. Kunci: `id_kabkota, tahun`. Dibuat oleh `src/wastewise/analysis/klasifikasi.py`. 577 baris x 27 kolom.
+
+| kolom | tipe | % kosong | contoh | arti | satuan | sumber | status | catatan tampil |
+|---|---|---|---|---|---|---|---|---|
+| `id_kabkota` | str | 0,0 | aceh__kabacehbarat | Kode wilayah buatan tim (provinsi__kabkota, huruf kecil tanpa spasi), hasil pembakuan nama lewat config/mapping_wilayah.csv. Kunci penghubung antartabel. | kode | clean.py | final |  |
+| `provinsi` | str | 0,0 | Aceh | Nama provinsi yang sudah dibakukan. | teks | clean.py (mapping_wilayah) | final |  |
+| `kabkota` | str | 0,0 | Kab. Aceh Barat | Nama kabupaten/kota yang sudah dibakukan. | teks | clean.py (mapping_wilayah) | final |  |
+| `tahun` | int64 | 0,0 | 2023 | Tahun data, diambil dari folder file Excel SIPSN (2020-2024). | tahun | load.py | final |  |
+| `persen_kelola` | float64 | 0,0 | 3.87 | Persen sampah terkelola dari timbulan tahunan; sama dengan persen pengurangan + persen penanganan (terverifikasi di data). | % | SIPSN | final | Nilai 0 (muncul sejak 2023): 'belum tentu nol nyata'. |
+| `median_tahun` | float64 | 0,0 | 13.86 | Median persen terkelola pada tahun itu di data model; batas kelas tinggi/rendah. | % | analysis/klasifikasi.py | final |  |
+| `kelas_aktual` | int64 | 0,0 | 0 | 1 = persen terkelola >= median tahunnya (tinggi), 0 = di bawahnya (rendah). | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `jml_timbulan_harian` | float64 | 0,0 | 100.9 | Timbulan sampah per hari. | ton/hari | SIPSN | final | Nilai timbulan dapat berupa estimasi daerah. |
+| `luas_wa_kab_kota` | float64 | 38,3 | 1882 | Luas wilayah administrasi kab/kota (dari fact_rth). | km² (dugaan) | SIPSN (RTH) | perlu dicek |  |
+| `log_timbulan_harian` | float64 | 0,0 | 4.624 | log(1 + timbulan harian); fitur model. | log ton/hari | analysis/klasifikasi.py | final |  |
+| `kota` | int64 | 0,0 | 0 | 1 bila nama daerah diawali 'Kota', 0 bila kabupaten. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `jawa` | int64 | 0,0 | 0 | 1 bila provinsi berada di Pulau Jawa. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `log_luas_wilayah` | float64 | 38,3 | 7.541 | log(1 + luas wilayah); fitur model. Kosong bila data RTH tidak ada. | log km² (dugaan) | analysis/klasifikasi.py | final |  |
+| `persen_luas_rth` | float64 | 39,3 | 0.04 | Persen luas RTH terhadap luas wilayah; dikosongkan bila rth_valid = False. Fitur model. | % | SIPSN (RTH) | final |  |
+| `Sisa Makanan` | float64 | 0,2 | 48 | Persen jenis sampah Sisa Makanan terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Kayu Ranting` | float64 | 4,2 | 10 | Persen jenis sampah Kayu Ranting terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Kertas/Karton` | float64 | 0,0 | 7 | Persen jenis sampah Kertas/Karton terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Plastik` | float64 | 0,0 | 22 | Persen jenis sampah Plastik terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Logam` | float64 | 2,1 | 4 | Persen jenis sampah Logam terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Kain` | float64 | 5,0 | 3 | Persen jenis sampah Kain terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Karet/Kulit` | float64 | 9,5 | 2 | Persen jenis sampah Karet/Kulit terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Kaca` | float64 | 4,9 | 2 | Persen jenis sampah Kaca terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `Lainnya` | float64 | 5,5 | 2 | Persen jenis sampah Lainnya terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
+| `porsi_tpa_sanitary` | float64 | 2,1 | 0 | TPA sanitary / (sanitary + open dumping), 0-1. Hanya dipakai model pembanding karena kemungkinan bocor. | proporsi 0-1 | analysis/klasifikasi.py | final | Jangan ditampilkan sebagai faktor penjelas. |
+| `prob_tinggi` | float64 | 0,0 | 0.2629 | Peluang (0-1) daerah tergolong pengelolaan tinggi menurut model utama, dihitung saat daerah itu berada di data uji (out-of-fold). | peluang 0-1 | analysis/klasifikasi.py | final | Asosiasi, bukan penilaian atau sebab. |
+| `kelas_prediksi` | int64 | 0,0 | 0 | 1 bila prob_tinggi >= 0,5. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `prediksi_benar` | bool | 0,0 | True | True bila kelas_prediksi sama dengan kelas_aktual. | boolean | analysis/klasifikasi.py | final |  |
+
+## klasifikasi_evaluasi
+
+Performa model klasifikasi (validasi silang per daerah). Kunci: `model, set_fitur`. Dibuat oleh `src/wastewise/analysis/klasifikasi.py`. 4 baris x 11 kolom.
+
+| kolom | tipe | % kosong | contoh | arti | satuan | sumber | status | catatan tampil |
+|---|---|---|---|---|---|---|---|---|
+| `model` | str | 0,0 | random_forest | Nama model: random_forest, logistic_regression, atau baseline_kelas_terbanyak. | kategori | analysis/klasifikasi.py | final |  |
+| `set_fitur` | str | 0,0 | tanpa_tpa | tanpa_tpa (14 fitur) atau dengan_porsi_tpa (15 fitur). | kategori | analysis/klasifikasi.py | final |  |
+| `peran` | str | 0,0 | utama | utama, pembanding, baseline, atau pembanding (kemungkinan kebocoran). | kategori | analysis/klasifikasi.py | final | Model utama ditetapkan sebelum skor dilihat. |
+| `n_fitur` | int64 | 0,0 | 14 | Jumlah fitur masukan. | fitur | analysis/klasifikasi.py | final |  |
+| `auc_mean` | float64 | 0,0 | 0.6885 | Rata-rata AUC pada 5 lipatan uji (0,5 = tebakan acak, 1 = sempurna). | skor 0-1 | analysis/klasifikasi.py | final |  |
+| `auc_sd` | float64 | 0,0 | 0.0198 | Simpangan baku AUC antarlipatan. | skor | analysis/klasifikasi.py | final |  |
+| `f1_mean` | float64 | 0,0 | 0.6043 | Rata-rata F1 kelas tinggi (ambang 0,5). Untuk baseline tinggi semu karena selalu menebak satu kelas. | skor 0-1 | analysis/klasifikasi.py | final |  |
+| `akurasi_mean` | float64 | 0,0 | 0.6102 | Rata-rata akurasi (ambang 0,5). | proporsi 0-1 | analysis/klasifikasi.py | final |  |
+| `n_baris` | int64 | 0,0 | 577 | Jumlah baris (daerah x tahun) di data model. | baris | analysis/klasifikasi.py | final |  |
+| `n_daerah` | int64 | 0,0 | 343 | Jumlah kab/kota yang masuk perhitungan baris ini. | daerah | turunan | final |  |
+| `n_fold` | int64 | 0,0 | 5 | Jumlah lipatan validasi silang (dibagi per daerah). | lipatan | analysis/klasifikasi.py | final |  |
+
+## klasifikasi_fitur
+
+Kepentingan fitur model utama (permutation importance). Kunci: `fitur`. Dibuat oleh `src/wastewise/analysis/klasifikasi.py`. 14 baris x 7 kolom.
+
+| kolom | tipe | % kosong | contoh | arti | satuan | sumber | status | catatan tampil |
+|---|---|---|---|---|---|---|---|---|
+| `peringkat` | int64 | 0,0 | 1 | Urutan kepentingan fitur (1 = paling berpengaruh pada model utama). | peringkat | analysis/klasifikasi.py | final |  |
+| `fitur` | str | 0,0 | persen_luas_rth | Nama kolom fitur di klasifikasi_data. | teks | analysis/klasifikasi.py | final |  |
+| `label` | str | 0,0 | Persen ruang terbuka hijau | Nama fitur dalam bahasa awam. | teks | analysis/klasifikasi.py | final |  |
+| `kepentingan_mean` | float64 | 0,0 | 0.07755 | Rata-rata penurunan AUC bila nilai fitur diacak (permutation importance) pada data uji tiap lipatan. Makin besar makin berpengaruh; sekitar 0 = tidak berpengaruh. | penurunan AUC | analysis/klasifikasi.py | final | Berpengaruh pada model, bukan penyebab. |
+| `kepentingan_sd` | float64 | 0,0 | 0.01626 | Simpangan baku kepentingan antarlipatan. | penurunan AUC | analysis/klasifikasi.py | final |  |
+| `median_tinggi` | float64 | 0,0 | 0.82 | Median nilai fitur pada daerah kelas tinggi. | sesuai fitur | analysis/klasifikasi.py | final |  |
+| `median_rendah` | float64 | 0,0 | 0.03 | Median nilai fitur pada daerah kelas rendah. | sesuai fitur | analysis/klasifikasi.py | final |  |
 
 ## profil_kabkota_terbaru
 
