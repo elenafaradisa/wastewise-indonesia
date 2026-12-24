@@ -5,7 +5,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (gaya, SKALA, NAVY, TIDAK_ADA, plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, batasan, footer, num, BIRU, ABU)
+from components import (warna_legend, gaya, SKALA, NAVY, TIDAK_ADA, plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, batasan, footer, num, BIRU, ABU)
 
 setup("Peringkat", "🏆", "ANALISIS · PERINGKAT DAN KESENJANGAN",
       "Bandingkan persen sampah terkelola dan daur ulang antarprovinsi dan antardaerah, tahun demi tahun.")
@@ -81,15 +81,13 @@ kpi_row([("Provinsi di data", num(len(d), 0), f"tahun {tahun}", "map", "cobalt")
 
 with kartu():
     section(f"{ind} per provinsi, {tahun}", f"{len(d)} provinsi")
-    tampil = st.segmented_control("Tampilan", ["Batang", "Peta"], default="Batang", key="tampil_prov") or "Batang"
+    tampil = st.segmented_control("Tampilan", ["Peta", "Batang"], default="Peta", key="tampil_prov") or "Peta"
     d["nama"] = np.where(d.lolos_ambang, d.provinsi, d.provinsi + " (data terbatas)")
     d = d.sort_values(["lolos_ambang", col], ascending=True)   # data terbatas di bawah grafik, tidak ikut "puncak"
     if tampil == "Peta":
+        warna_legend([(ABU, "data terbatas (kurang dari 5 daerah melapor)"), ("#F4F3EF", "tidak ada di data SIPSN")], "Warna")
         plot(peta(d, col, 100 if kel else max(10, float(np.ceil(d[col].max() / 10) * 10))))
-        st.caption("Warna makin gelap = persen makin tinggi. Abu-abu = data terbatas (daerah melapor kurang dari 5), tidak diberi "
-                   "peringkat. Putih = tidak ada di data SIPSN tahun ini. Arahkan kursor untuk melihat angka dan jumlah daerah. "
-                   "Provinsi hasil pemekaran 2022 di Papua baru muncul di data sejak 2023. Persen 0 belum tentu nol nyata. "
-                   "Batas wilayah: GeoJSON 38 provinsi (lisensi MIT).")
+        st.caption("Provinsi hasil pemekaran 2022 di Papua baru muncul di data sejak 2023.")
     else:
         err = None
         if kel and not bobot:

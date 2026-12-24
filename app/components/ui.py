@@ -125,7 +125,7 @@ div[class*="st-key-card_filter"]{{background:#EEF2F8;border-color:#D5DFEE;paddin
 .sec{{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .2rem;border-left:4px solid {BIRU};padding-left:.65rem}} .sec-t{{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.12rem;color:{NAVY}}}
 .sec-s{{color:{TEKS2};font-size:.84rem;margin:0 0 .6rem;padding-left:calc(4px + .65rem)}}
 .legend{{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;background:#FBFAF7;border:1px solid {BORDER};border-radius:10px;padding:.45rem .8rem;margin:.3rem 0 .4rem;font-size:.8rem}}
-.legend b{{color:{NAVY}}} .chip{{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}}
+.legend b{{color:{NAVY}}} .chip{{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.35rem;vertical-align:-1px;border:1px solid rgba(32,43,70,.18)}}
 .ln{{display:inline-block;width:22px;border-top:2px solid {NAVY};margin-right:.35rem;vertical-align:3px}} .ln.dot{{border-top-style:dotted}}
 [data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p,.stCaption,details summary p,.stButton button,.stDownloadButton button,label p{{font-family:Inter,sans-serif!important}}
 .ww-logo{{display:flex;align-items:center;gap:.7rem;margin:.1rem 0 1.3rem}} .ww-logo .t b{{font-family:'Plus Jakarta Sans';font-size:1.45rem;display:block;line-height:1.05}}
