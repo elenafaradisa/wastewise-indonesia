@@ -73,9 +73,9 @@ html,body,.stApp,[data-testid="stMarkdownContainer"]{{font-family:Inter,sans-ser
 .stApp{{background:#F3F1EC}}
 h1,h2,h3,.ww-h{{font-family:'Plus Jakarta Sans',sans-serif!important;color:{NAVY};letter-spacing:-.01em}}
 [data-testid="stHeader"]{{background:transparent}}
-.block-container{{padding-top:2rem;max-width:1200px}}
+.block-container{{padding-top:2rem;padding-left:2.5rem;padding-right:2.5rem;max-width:none}}
 [data-testid="stSidebar"]{{background:#FBFAF7;border-right:1px solid {BORDER}}}
-[data-testid="stSidebar"]{{width:240px!important;min-width:240px!important;max-width:240px!important}}
+[data-testid="stSidebar"][data-collapsed="false"]{{width:240px!important;min-width:240px!important;max-width:240px!important}}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] *{{color:{NAVY}}}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"]{{color:{BIRU}!important}}
 [data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapseButton"] button{{color:{NAVY}!important;background:#fff!important;border:1px solid {BORDER}!important;border-radius:10px!important;box-shadow:0 1px 4px rgba(32,43,70,.12)}}
@@ -108,14 +108,19 @@ div[class*="st-key-card_filter"]{{background:#EEF2F8;border-color:#D5DFEE;paddin
 [data-testid="stExpander"]{{background:#fff;border:1px solid #E3DFD6;border-radius:14px}}
 [data-testid="stExpander"] details,[data-testid="stExpander"] summary{{background:#fff!important;color:{NAVY}!important;border-radius:14px}}
 [data-testid="stExpander"] summary:hover{{background:#EEF2F8!important}}
+.st-key-ww_batasan [data-testid="stExpander"]{{border:1px solid #F1C9A8;border-left:5px solid {ORANYE};background:#FDF3EA}}
+.st-key-ww_batasan [data-testid="stExpander"] details,.st-key-ww_batasan [data-testid="stExpander"] summary{{background:#FDF3EA!important}}
+.st-key-ww_batasan [data-testid="stExpander"] summary:hover{{background:#FBE6D6!important}}
+.st-key-ww_batasan summary p{{font-weight:700!important;font-size:.95rem}} .st-key-ww_batasan summary [data-testid="stIconMaterial"]{{color:#D9822B!important}}
 [data-testid="stExpander"] summary *,[data-testid="stExpander"] [data-testid="stExpanderDetails"] *{{color:{NAVY}!important}}
 .kpi{{background:#fff;border:1px solid #E3DFD6;box-shadow:0 1px 3px rgba(32,43,70,.06);border-radius:16px;padding:.85rem 1rem;height:124px;display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s}}
 .kpi:hover{{box-shadow:0 4px 14px rgba(32,43,70,.08)}}
 .kpi-h{{display:flex;align-items:center;gap:.55rem}} .kpi-i{{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}}
 .ms{{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased}}
 .kpi-l{{font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.kpi-v{{font-size:1.65rem;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.kpi-s{{color:{TEKS2};font-size:.78rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.kpi-v{{font-size:1.75rem;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}}
+.kpi-v small{{font-size:.85rem;font-weight:500;color:{TEKS2};margin-left:.3rem}}
+.kpi-s{{color:{TEKS2};font-size:.78rem;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .sec{{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .2rem;border-left:4px solid {BIRU};padding-left:.65rem}} .sec-t{{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.12rem;color:{NAVY}}}
 .sec-s{{color:{TEKS2};font-size:.84rem;margin:0 0 .6rem;padding-left:calc(4px + .65rem)}}
 .legend{{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;background:#FBFAF7;border:1px solid {BORDER};border-radius:10px;padding:.45rem .8rem;margin:.3rem 0 .4rem;font-size:.8rem}}
@@ -183,6 +188,8 @@ def kpi(label, nilai, satuan="", ikon="bar_chart", warna="cobalt"):
     """ikon = nama Material Symbols (mis. 'scale', 'location_on'); lihat fonts.google.com/icons."""
     solid, pastel = AKSEN[warna]
     ik = f'<span class="ms">{ikon}</span>' if re.fullmatch(r"[a-z0-9_]+", str(ikon)) else ikon
+    m = re.fullmatch(r"([+\-−]?[\d.,]+)\s+(.+)", str(nilai))   # "355 dari 475" -> 355 besar, "dari 475" kecil abu
+    nilai = f"{m[1]}<small>{m[2]}</small>" if m else nilai
     st.markdown(f'<div class="kpi"><div class="kpi-h"><span class="kpi-i" style="background:{pastel};color:{solid}">{ik}</span>'
                 f'<span class="kpi-l">{label}</span></div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div>',
                 unsafe_allow_html=True)
@@ -242,7 +249,7 @@ def unduh(df, nama, label=None):
                        f"{nama}.csv", "text/csv", key=f"dl_{nama}", width="stretch")
 
 def batasan():
-    with st.expander("Batasan yang perlu diingat"):
+    with st.container(key="ww_batasan"), st.expander("Batasan yang perlu diingat", icon=":material/report:"):
         st.markdown(
             "- Angka timbulan sebagian bisa berupa estimasi daerah, bukan pengukuran langsung.\n"
             "- Perubahan persen terkelola dari 2022 ke 2023 bertepatan dengan perubahan struktur data, "

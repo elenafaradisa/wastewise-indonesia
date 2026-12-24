@@ -20,8 +20,7 @@ kpi_row([("Timbulan sampah", num(r.timbulan_juta_ton), "juta ton, dari daerah ya
          ("Tahun data terbaru", terbaru, "data SIPSN tersedia", "calendar_month", "lavender"),
          ("Panel tetap", num(r.dalam_panel_tetap, 0), "daerah melapor di 5 tahun", "inventory_2", "teal")])
 
-c1, c2 = st.columns([3, 2])
-with c1, kartu():
+with kartu():
     section("Timbulan sampah nasional", "n daerah", "Total tiap tahun dari daerah yang melapor pada tahun itu.")
     d = nas.assign(th=nas.tahun.astype(str))
     fig = go.Figure()
@@ -39,13 +38,6 @@ with c1, kartu():
     plot(fig, 400)
     st.caption("n = jumlah daerah yang ada di data tiap tahun. Timbulan dapat berupa estimasi daerah. "
                "Total antartahun tidak dibandingkan langsung karena cakupan berubah.")
-with c2, kartu():
-    section("Cara membaca grafik ini")
-    st.markdown("- **Tinggi batang** = total timbulan dari daerah yang melapor pada tahun itu.\n"
-                "- **n** = jumlah daerah yang melapor. Tahun dengan n lebih besar otomatis punya total lebih besar, "
-                "jadi batang antartahun **bukan** ukuran naik-turunnya sampah.\n"
-                "- **Garis putus-putus 2023** = struktur data berubah, bukan perbandingan kinerja.")
-
 with kartu():
     section("Cakupan pelaporan provinsi", f"{cak.provinsi.nunique()} provinsi",
             f"Persen daerah di tiap provinsi yang ada di data SIPSN. Penyebut {num(gold('dim_wilayah').id_kabkota.nunique(), 0)} wilayah yang pernah muncul di data 2020–2024.")

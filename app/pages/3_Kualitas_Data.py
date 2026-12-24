@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, cara_membaca, batasan,
+from components import (plot, gaya, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, cara_membaca, batasan,
                         footer, num, BIRU, ORANYE, LAV, TEAL, ABU)
 
 setup("Kualitas Data", "🛡️", "ANALISIS · KUALITAS DATA",
@@ -13,12 +13,12 @@ an = an.assign(aturan=an.aturan.map(lambda a: LABEL.get(a, str(a).replace("_", "
 
 th = sorted(cak.tahun.unique())
 with filter_panel():
-    c = st.columns([2, 2, 3])
+    c = st.columns([2, 2, 3], vertical_alignment="bottom")
     lingkup = c[0].selectbox("Catatan perlu dilihat", ["Semua tahun", "Pilih tahun"])
     tahun = c[1].selectbox("Tahun", th, index=len(th) - 1) if lingkup == "Pilih tahun" else th[-1]
-    ket = (f"Kelengkapan dan catatan untuk tahun {tahun}." if lingkup == "Pilih tahun" else
-           f"Catatan dari semua tahun ({th[0]}–{th[-1]}); kelengkapan memakai tahun terbaru ({tahun}).")
-    c[2 if lingkup == "Pilih tahun" else 1].markdown(f'<div class="cap" style="padding-top:1.7rem">{ket}</div>', unsafe_allow_html=True)
+    ket = (f"Kelengkapan dan catatan: tahun {tahun}" if lingkup == "Pilih tahun" else
+           f"Catatan: {th[0]}–{th[-1]} · Kelengkapan: {tahun} (terbaru)")
+    c[2 if lingkup == "Pilih tahun" else 1].caption(ket)
 y = sw[sw.tahun == tahun]; a = an[an.tahun == tahun] if lingkup == "Pilih tahun" else an
 if y.empty:
     kosong(); st.stop()
@@ -34,8 +34,12 @@ with c1, kartu():
     fig = px.bar(d, y="provinsi", x=["pct_capaian_dari_dim", "pct_komposisi_valid_dari_dim"], barmode="group", orientation="h",
                  color_discrete_sequence=[BIRU, ORANYE], labels={"value": "% dari daerah di provinsi", "variable": ""})
     fig.for_each_trace(lambda t: t.update(name={"pct_capaian_dari_dim": "Capaian ada", "pct_komposisi_valid_dari_dim": "Komposisi valid"}[t.name]))
-    plot(fig, max(440, 28 * len(d)))
-    st.caption("Persen dihitung dari semua wilayah yang pernah muncul di data 2020–2024 pada provinsi itu.")
+    gaya(fig, 34 * len(d) + 50).update_layout(showlegend=False, margin=dict(l=10, r=10, t=30, b=10))
+    fig.update_xaxes(side="top", title=None, range=[0, 104], ticksuffix="%"); fig.update_yaxes(title=None)
+    warna_legend([(BIRU, "Capaian ada di data"), (ORANYE, "Komposisi valid")], "Warna")
+    with st.container(height=430, border=False):   # sekitar 10 provinsi terlihat, sisanya di-scroll
+        plot(fig)
+    st.caption("Geser ke bawah untuk provinsi lain. Persen dihitung dari semua wilayah yang pernah muncul di data 2020–2024 pada provinsi itu.")
 with c2, kartu():
     section("Status komposisi per tahun", f"n={num(sw.id_kabkota.nunique(), 0)} wilayah")
     g = sw.groupby(["tahun", "status_komposisi"]).size().reset_index(name="wilayah")

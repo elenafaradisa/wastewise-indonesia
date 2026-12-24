@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (intinya, LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, cara_membaca, batasan, footer, gaya, num)
+from components import (LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, cara_membaca, batasan, footer, gaya, num)
 
 setup("Tren", "📈", "ANALISIS · TREN PADA DAERAH YANG SAMA",
       "Ikuti perkembangan indikator pada 133 daerah yang melapor di kelima tahun, dibaca per segmen definisi data.")
@@ -39,10 +39,6 @@ with kartu():
     section("Persen terkelola pada panel tetap", f"n = {' dan '.join(sorted({num(v, 0) for v in n.values}))} daerah",
             "Persen sampah terkelola pada 133 daerah yang sama. Dua ukuran ditampilkan berdampingan.")
     seg = {k: tr[tr.rezim_definisi == k].sort_values("tahun") for k in sorted(tr.rezim_definisi.unique())}
-    def ringkas(kol):
-        return "; ".join(f"{k}: {num(v[kol].iloc[0], 1)}% menjadi {num(v[kol].iloc[-1], 1)}%" for k, v in seg.items() if len(v) > 1)
-    intinya(f"Rata-rata berbobot, {ringkas('kelola_berbobot_pct')}. Median, {ringkas('kelola_median_pct')}. "
-            "Dua segmen dibaca terpisah dan tidak dibandingkan.")
     warna_legend([(LAMA, "Biru = definisi data 2020–2022"), (BARU, "Ungu = definisi data 2023–2024")])
     cc = st.columns(2)
     for col_, (kol, judul) in zip(cc, [("kelola_berbobot_pct", "Rata-rata berbobot"), ("kelola_median_pct", "Median daerah")]):

@@ -84,7 +84,8 @@ with kartu():
     st.write(f"Kelompok (pengelompokan deskriptif): **{r.nama_klaster}**" if pd.notna(r.nama_klaster) else "Daerah ini **belum dikelompokkan** (pengelompokan hanya memakai daerah dengan data capaian dan komposisi valid tahun 2024).")
     if pd.notna(r.jenis_dominan):
         st.write(f"Karena jenis sampah terbanyak adalah **{str(r.jenis_dominan).lower()}**, daerah dengan komposisi serupa biasanya "
-                 "mulai dari pemilahan jenis tersebut di sumbernya. Ini saran umum, bukan hasil yang dijamin.")
+                 "mulai dari pemilahan jenis tersebut di sumbernya.")
+        st.caption("Ini saran umum, bukan hasil yang dijamin.")
     st.caption("Saran tidak berasal dari kelompok daerah dan tidak mengklaim hasil.")
 
 cara_membaca("Rapor memakai data terakhir yang tersedia untuk tiap daerah, jadi tahunnya bisa berbeda antardaerah. "
