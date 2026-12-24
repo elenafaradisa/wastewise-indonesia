@@ -1,8 +1,8 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, cara_membaca, batasan,
-                        footer, gaya, num, BIRU, ORANYE, LAV, TEAL, ABU)
+from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, unduh, kosong, cara_membaca, batasan,
+                        footer, num, BIRU, ORANYE, LAV, TEAL, ABU)
 
 setup("Kualitas Data", "🛡️", "ANALISIS · KUALITAS DATA",
       "Periksa seberapa lengkap data tiap provinsi dan bagian data yang perlu dilihat lebih teliti.")
@@ -11,18 +11,21 @@ LABEL = {"lonjakan_timbulan": "perubahan timbulan di luar kisaran umum panel",
          "persen_kelola_nol": "persen terkelola 0 (belum tentu nol nyata)"}
 an = an.assign(aturan=an.aturan.map(lambda a: LABEL.get(a, str(a).replace("_", " "))))
 
+th = sorted(cak.tahun.unique())
 with filter_panel():
-    c = st.columns(3)
-    th = sorted(cak.tahun.unique())
-    tahun = c[0].selectbox("Tahun", th, index=len(th) - 1)
-    semua = c[1].selectbox("Catatan perlu dilihat", ["Tahun terpilih", "Semua tahun"])
-y = sw[sw.tahun == tahun]; a = an[an.tahun == tahun] if semua == "Tahun terpilih" else an
+    c = st.columns([2, 2, 3])
+    lingkup = c[0].selectbox("Catatan perlu dilihat", ["Semua tahun", "Pilih tahun"])
+    tahun = c[1].selectbox("Tahun", th, index=len(th) - 1) if lingkup == "Pilih tahun" else th[-1]
+    ket = (f"Kelengkapan dan catatan untuk tahun {tahun}." if lingkup == "Pilih tahun" else
+           f"Catatan dari semua tahun ({th[0]}–{th[-1]}); kelengkapan memakai tahun terbaru ({tahun}).")
+    c[2 if lingkup == "Pilih tahun" else 1].markdown(f'<div class="cap" style="padding-top:1.7rem">{ket}</div>', unsafe_allow_html=True)
+y = sw[sw.tahun == tahun]; a = an[an.tahun == tahun] if lingkup == "Pilih tahun" else an
 if y.empty:
     kosong(); st.stop()
-kpi_row([("Capaian ada di data", f"{num((y.status_lapor == 'ada_di_data').sum(), 0)} dari {num(len(y), 0)}", "wilayah", "📋", "cobalt"),
-         ("Komposisi valid", f"{num(y.komposisi_valid.sum(), 0)} dari {num(len(y), 0)}", "wilayah", "🧪", "teal"),
-         ("RTH valid", f"{num(y.rth_valid.sum(), 0)} dari {num(len(y), 0)}", "wilayah", "🌳", "lavender"),
-         ("Perlu dilihat", num(len(a), 0), "catatan pada data", "🔎", "apricot")])
+kpi_row([("Capaian ada di data", f"{num((y.status_lapor == 'ada_di_data').sum(), 0)} dari {num(len(y), 0)}", "wilayah", "assignment", "cobalt"),
+         ("Komposisi valid", f"{num(y.komposisi_valid.sum(), 0)} dari {num(len(y), 0)}", "wilayah", "science", "teal"),
+         ("RTH valid", f"{num(y.rth_valid.sum(), 0)} dari {num(len(y), 0)}", "wilayah", "park", "lavender"),
+         ("Perlu dilihat", num(len(a), 0), "catatan pada data", "search", "apricot")])
 
 c1, c2 = st.columns([3, 2])
 with c1, kartu():
@@ -31,7 +34,7 @@ with c1, kartu():
     fig = px.bar(d, y="provinsi", x=["pct_capaian_dari_dim", "pct_komposisi_valid_dari_dim"], barmode="group", orientation="h",
                  color_discrete_sequence=[BIRU, ORANYE], labels={"value": "% dari daerah di provinsi", "variable": ""})
     fig.for_each_trace(lambda t: t.update(name={"pct_capaian_dari_dim": "Capaian ada", "pct_komposisi_valid_dari_dim": "Komposisi valid"}[t.name]))
-    st.plotly_chart(gaya(fig, max(440, 28 * len(d))), width="stretch")
+    plot(fig, max(440, 28 * len(d)))
     st.caption("Persen dihitung dari semua wilayah yang pernah muncul di data 2020–2024 pada provinsi itu.")
 with c2, kartu():
     section("Status komposisi per tahun", f"n={num(sw.id_kabkota.nunique(), 0)} wilayah")
@@ -40,17 +43,17 @@ with c2, kartu():
     fig = px.bar(g, x="tahun", y="wilayah", color="status_komposisi", color_discrete_sequence=[TEAL, LAV, ABU, ORANYE],
                  labels={"wilayah": "jumlah wilayah", "status_komposisi": ""})
     fig.update_xaxes(type="category")
-    st.plotly_chart(gaya(fig, 440), width="stretch")
+    plot(fig, 440)
     st.caption("Komposisi kosong atau berjumlah di luar 95–105 tidak dipakai dalam analisis.")
 
 with kartu():
-    section("Data yang perlu dilihat", f"{len(a)} catatan")
+    section("Data yang perlu dilihat", f"{len(a)} catatan, " + (f"tahun {tahun}" if lingkup == "Pilih tahun" else "semua tahun"))
     if a.empty:
         kosong()
     else:
         agg = a.groupby("aturan").size().reset_index(name="jumlah").sort_values("jumlah")
         fig = px.bar(agg, y="aturan", x="jumlah", orientation="h", color_discrete_sequence=[BIRU])
-        st.plotly_chart(gaya(fig, max(240, 48 * len(agg))), width="stretch")
+        plot(fig, max(240, 48 * len(agg)))
         tabel(a[["tahun", "provinsi", "kabkota", "tabel", "kolom", "aturan", "nilai", "keterangan"]].rename(columns=str.capitalize), {"Nilai": 2}, 360)
         st.caption("Ini penanda 'perlu dilihat', bukan berarti data salah. Tidak dipakai untuk membuang daerah dari analisis.")
 

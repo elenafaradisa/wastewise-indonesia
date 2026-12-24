@@ -2,8 +2,8 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, tabel, kosong, cara_membaca,
-                        batasan, footer, gaya, num, BIRU, ABU)
+from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, cara_membaca,
+                        batasan, footer, num, BIRU, ABU)
 
 setup("Peringkat", "🏆", "ANALISIS · PERINGKAT DAN KESENJANGAN",
       "Bandingkan persen sampah terkelola dan daur ulang antarprovinsi dan antardaerah, tahun demi tahun.")
@@ -26,14 +26,14 @@ pk = ("peringkat_kelola_berbobot" if bobot else "peringkat_kelola_median") if ke
 d = ap[ap.tahun == tahun].copy()
 if d.empty:
     kosong(); st.stop()
-kpi_row([("Provinsi di data", num(len(d), 0), f"tahun {tahun}", "🗺️", "cobalt"),
-         ("Lolos ambang", f"{int(d.lolos_ambang.sum())} dari {len(d)}", "minimal 5 daerah melapor", "✅", "teal"),
-         ("Daerah melapor", num(d.n_melapor.sum(), 0), "kabupaten/kota", "📍", "apricot")])
+kpi_row([("Provinsi di data", num(len(d), 0), f"tahun {tahun}", "map", "cobalt"),
+         ("Lolos ambang", f"{int(d.lolos_ambang.sum())} dari {len(d)}", "minimal 5 daerah melapor", "task_alt", "teal"),
+         ("Daerah melapor", num(d.n_melapor.sum(), 0), "kabupaten/kota", "location_on", "apricot")])
 
 with kartu():
     section(f"{ind} per provinsi, {tahun}", f"{len(d)} provinsi")
     d["nama"] = np.where(d.lolos_ambang, d.provinsi, d.provinsi + " (data terbatas)")
-    d = d.sort_values(col, ascending=True)
+    d = d.sort_values(["lolos_ambang", col], ascending=True)   # data terbatas di bawah grafik, tidak ikut "puncak"
     err = None
     if kel and not bobot:
         err = dict(type="data", symmetric=False, array=(d.kelola_median_ci_atas - d[col]).fillna(0),
@@ -43,19 +43,18 @@ with kartu():
                            text=[f"{num(v, 1)}% · n={num(n, 0)}" for v, n in zip(d[col], d.n_melapor)], textposition="outside",
                            hovertemplate="%{y}<br>%{x:.1f}%<extra></extra>"))
     fig.update_xaxes(title=ind, range=[0, 118])
-    st.plotly_chart(gaya(fig, max(440, 25 * len(d))), width="stretch")
-    st.caption("n = jumlah daerah melapor di provinsi. Abu-abu = data terbatas (daerah melapor kurang dari 5). "
+    plot(fig, max(440, 25 * len(d)))
+    st.caption("n = jumlah daerah melapor di provinsi. Abu-abu = data terbatas (daerah melapor kurang dari 5), "
+               "ditempatkan terpisah di bagian bawah dan tidak diberi peringkat. "
                + ("Garis di ujung batang = rentang kepercayaan 95% median (bootstrap). " if err else "")
                + "Persen 0 belum tentu nol nyata. Peringkat dihitung per tahun, tidak dibandingkan antara 2022 dan 2023.")
-
-with kartu():
-    section("Tabel peringkat provinsi")
-    t = d.assign(Catatan=np.where(d.lolos_ambang, "", "data terbatas"))
-    kolom = ([pk] if pk else []) + ["provinsi", "n_melapor", col] + (["kelola_median_ci_bawah", "kelola_median_ci_atas"] if kel and not bobot else []) + ["Catatan"]
-    t = t.sort_values(pk) if pk else t.sort_values(col, ascending=False)
-    t = t[kolom].rename(columns={pk: "Peringkat", "provinsi": "Provinsi", "n_melapor": "Daerah melapor", col: ind,
-                                 "kelola_median_ci_bawah": "Median batas bawah", "kelola_median_ci_atas": "Median batas atas"})
-    tabel(t, {"Peringkat": 0, "Daerah melapor": 0, ind: 1, "Median batas bawah": 1, "Median batas atas": 1}, 420, na="–")
+    with st.expander("Lihat tabel peringkat provinsi"):
+        t = d.assign(Catatan=np.where(d.lolos_ambang, "", "data terbatas"))
+        kolom = ([pk] if pk else []) + ["provinsi", "n_melapor", col] + (["kelola_median_ci_bawah", "kelola_median_ci_atas"] if kel and not bobot else []) + ["Catatan"]
+        t = t.sort_values(pk) if pk else t.sort_values(col, ascending=False)
+        t = t[kolom].rename(columns={pk: "Peringkat", "provinsi": "Provinsi", "n_melapor": "Daerah melapor", col: ind,
+                                     "kelola_median_ci_bawah": "Median batas bawah", "kelola_median_ci_atas": "Median batas atas"})
+        tabel(t, {"Peringkat": 0, "Daerah melapor": 0, ind: 1, "Median batas bawah": 1, "Median batas atas": 1}, 420, na="–")
 
 with kartu():
     r = rkt if prov == "Semua" else rkt[rkt.provinsi == prov]

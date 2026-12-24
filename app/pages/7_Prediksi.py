@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from components import (
+from components import (plot, 
     ABU,
     BIRU,
     JENIS,
@@ -11,7 +11,6 @@ from components import (
     cara_membaca,
     filter_panel,
     footer,
-    gaya,
     info,
     kartu,
     kosong,
@@ -39,10 +38,10 @@ utama, base = ev[ev.peran == "utama"].iloc[0], ev[ev.peran == "baseline"].iloc[0
 NAMA_MODEL = {"random_forest": "Random Forest", "logistic_regression": "Logistic Regression",
               "baseline_kelas_terbanyak": "Baseline (tebak kelas terbanyak)"}
 
-kpi_row([("Kemampuan model (AUC)", num(utama.auc_mean, 2), f"tebakan acak = {num(base.auc_mean, 2)}", "🎯", "cobalt"),
-         ("Tebakan tepat", persen(100 * utama.akurasi_mean, 0), "pada daerah yang tidak dipakai melatih", "✅", "teal"),
-         ("Data model", f"{num(utama.n_daerah, 0)} daerah", f"{num(utama.n_baris, 0)} baris, 2023–2024", "📍", "apricot"),
-         ("Batas tinggi/rendah", "median", "persen terkelola tiap tahun", "⚖️", "lavender")])
+kpi_row([("Kemampuan (AUC)", num(utama.auc_mean, 2), f"tebakan acak = {num(base.auc_mean, 2)}", "target", "cobalt"),
+         ("Tebakan tepat", persen(100 * utama.akurasi_mean, 0), "pada daerah yang tidak dipakai melatih", "task_alt", "teal"),
+         ("Data model", f"{num(utama.n_daerah, 0)} daerah", f"{num(utama.n_baris, 0)} baris, 2023–2024", "location_on", "apricot"),
+         ("Batas tinggi/rendah", "median", "persen terkelola tiap tahun", "scale", "lavender")])
 peringatan("**Asosiasi, bukan sebab-akibat.** Model menunjukkan karakteristik yang berkaitan dengan pengelolaan tinggi "
            "atau rendah. Model tidak dipakai untuk menilai daerah atau memberi rekomendasi.")
 
@@ -94,7 +93,7 @@ with kartu():
     fig.add_vline(x=50, line_dash="dot", line_color=ABU, annotation_text="batas 50%", annotation_position="top")
     fig.update_xaxes(range=[0, 100], title="Peluang tergolong pengelolaan tinggi (%)")
     st.markdown(f"**Perkiraan model: pengelolaan {kelas}** (peluang tinggi {num(p * 100, 0)}%).")
-    st.plotly_chart(gaya(fig, 170), width="stretch", config={"displayModeBar": False})
+    plot(fig, 170)
     st.caption("Jenis sampah lain mengikuti titik awal. Komposisi tidak dinormalkan ke 100%. "
                "Perkiraan hanya berlaku dalam rentang data 2023–2024 yang dipakai melatih model.")
 
@@ -107,7 +106,7 @@ with kartu():
                            error_x={"type": "data", "array": f.kepentingan_sd, "color": ABU},
                            hovertemplate="%{y}: %{x:.3f}<extra></extra>"))
     fig.update_xaxes(title="penurunan AUC")
-    st.plotly_chart(gaya(fig, 360), width="stretch", config={"displayModeBar": False})
+    plot(fig, 360)
     rth_kosong = dt.persen_luas_rth.isna()
     info("Catatan RTH", f"Data RTH kosong pada {num(rth_kosong.sum(), 0)} dari {num(len(dt), 0)} baris. Daerah tanpa data RTH "
          f"lebih jarang tergolong tinggi ({persen(100 * dt[rth_kosong].kelas_aktual.mean(), 0)} dibanding "

@@ -2,8 +2,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (intinya, LAMA, BARU, plot, warna_legend, setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
-                        gaya, num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE, ABU)
+from components import (intinya, LAMA, BARU, plot, setup, kartu, section, kpi_row, filter_panel, tabel, badge, cara_membaca, batasan, footer,
+                        num, persen, TIDAK_ADA, JENIS, BIRU, ORANYE)
 
 setup("Rapor Kota Saya", "📍", "ANALISIS · PROFIL DAERAH",
       "Lihat kondisi pengelolaan sampah di kabupaten/kota pilihanmu berdasarkan data terakhir yang tersedia.")
@@ -24,11 +24,11 @@ if pd.notna(r.tahun_tidak_ada_di_data) and str(r.tahun_tidak_ada_di_data):
     st.caption(f"Tahun yang {TIDAK_ADA}: {str(r.tahun_tidak_ada_di_data).replace(';', ', ')}")
 st.write("")
 
-kpi_row([("Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA, "dapat berupa estimasi daerah", "⚖️", "cobalt"),
-         ("Terkelola", persen(r.persen_kelola), "dari timbulan", "♻️", "teal"),
-         ("Daur ulang", persen(r.persen_recycling_rate), "recycling rate", "🔁", "lavender"),
+kpi_row([("Timbulan harian", f"{num(r.jml_timbulan_harian, 1)} ton" if pd.notna(r.jml_timbulan_harian) else TIDAK_ADA, "dapat berupa estimasi daerah", "scale", "cobalt"),
+         ("Terkelola", persen(r.persen_kelola), "dari timbulan", "recycling", "teal"),
+         ("Daur ulang", persen(r.persen_recycling_rate), "recycling rate", "autorenew", "lavender"),
          ("Peringkat di provinsi", f"{num(r.peringkat_prov_persen_kelola, 0)} dari {num(r.n_provinsi, 0)}" if pd.notna(r.peringkat_prov_persen_kelola) else TIDAK_ADA,
-          "persen terkelola", "🏅", "apricot")])
+          "persen terkelola", "military_tech", "apricot")])
 if pd.notna(r.persen_kelola) and r.persen_kelola == 0:
     st.markdown('<div class="banner warn">Persen terkelola 0 belum tentu nol nyata.</div>', unsafe_allow_html=True)
 if pd.notna(r.peringkat_persen_kelola):

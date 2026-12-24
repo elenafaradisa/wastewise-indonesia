@@ -2,8 +2,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, info, batasan, footer, gaya, plot, warna_legend,
-                        num, TIDAK_ADA, BIRU, ORANYE, SKALA)
+from components import (setup, kartu, section, kpi_row, filter_panel, info, batasan, footer, plot, num, TIDAK_ADA, BIRU, ORANYE, SKALA)
 
 setup("Memahami kondisi sampah Indonesia.", "♻️", "RINGKASAN NASIONAL",
       "Jelajahi data pengelolaan sampah kabupaten/kota berdasarkan data SIPSN KLHK 2020–2024.", hero=True)
@@ -16,10 +15,10 @@ with filter_panel():
     tahun = c[0].selectbox("Tahun data", sorted(nas["tahun"], reverse=True), index=0)
     c[1].markdown(f'<div class="cap" style="padding-top:1.6rem">Angka di kartu dan grafik menyoroti tahun {tahun}.</div>', unsafe_allow_html=True)
 r = nas[nas["tahun"] == tahun].iloc[0]
-kpi_row([("Timbulan sampah", num(r.timbulan_juta_ton), "juta ton, dari daerah yang melapor", "⚖️", "cobalt"),
-         ("Daerah melapor", num(r.n_daerah_melapor, 0), "kabupaten/kota ada di data", "📍", "apricot"),
-         ("Tahun data terbaru", terbaru, "data SIPSN tersedia", "📅", "lavender"),
-         ("Panel tetap", num(r.dalam_panel_tetap, 0), "daerah melapor di 5 tahun", "🗄️", "teal")])
+kpi_row([("Timbulan sampah", num(r.timbulan_juta_ton), "juta ton, dari daerah yang melapor", "scale", "cobalt"),
+         ("Daerah melapor", num(r.n_daerah_melapor, 0), "kabupaten/kota ada di data", "location_on", "apricot"),
+         ("Tahun data terbaru", terbaru, "data SIPSN tersedia", "calendar_month", "lavender"),
+         ("Panel tetap", num(r.dalam_panel_tetap, 0), "daerah melapor di 5 tahun", "inventory_2", "teal")])
 
 c1, c2 = st.columns([3, 2])
 with c1, kartu():
@@ -34,6 +33,7 @@ with c1, kartu():
     if "2023" in d.th.tolist():
         fig.add_vline(x=d.th.tolist().index("2023") - 0.5, line_dash="dash", line_color="grey",
                       annotation_text="perubahan struktur data", annotation_position="top")
+    fig.update_xaxes(categoryorder="array", categoryarray=d.th.tolist())   # urut tahun, bukan urutan trace
     fig.update_yaxes(title="juta ton", rangemode="tozero")
     fig.update_layout(barmode="overlay", legend=dict(orientation="h", y=-0.15, x=0))
     plot(fig, 400)
@@ -65,10 +65,11 @@ hal = [("pages/1_Peringkat.py", "Peringkat", "Bagaimana daerah dibandingkan?", "
        ("pages/3_Kualitas_Data.py", "Kualitas Data", "Seberapa lengkap datanya?", ":material/verified_user:"),
        ("pages/4_Tren.py", "Tren", "Bagaimana perkembangan data?", ":material/trending_up:"),
        ("pages/5_Tipologi.py", "Tipologi", "Daerah mana yang serupa?", ":material/widgets:"),
-       ("pages/6_Skenario.py", "Skenario", "Bagaimana potensi pengurangan?", ":material/tune:")]
-cols = st.columns(3)
+       ("pages/6_Skenario.py", "Skenario", "Bagaimana potensi pengurangan?", ":material/tune:"),
+       ("pages/7_Prediksi.py", "Prediksi", "Apa yang berkaitan dengan pengelolaan?", ":material/psychology:")]
+cols = st.columns(4)
 for i, (p, nama, tanya, ik) in enumerate(hal):
-    with cols[i % 3], kartu():
+    with cols[i % 4], kartu():
         st.page_link(p, label=f"**{nama}**", icon=ik, width="stretch")
         st.caption(tanya)
 info("Cara membaca data", "Cakupan pelaporan dapat bervariasi antar tahun dan antar daerah. Sejak 2023 struktur data berubah, "

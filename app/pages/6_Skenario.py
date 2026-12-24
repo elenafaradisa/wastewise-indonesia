@@ -1,8 +1,8 @@
 import plotly.graph_objects as go
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, filter_panel, tabel, kosong, peringatan, cara_membaca,
-                        batasan, footer, gaya, num, BIRU)
+from components import (plot, setup, kartu, section, kpi_row, filter_panel, tabel, kosong, peringatan, cara_membaca,
+                        batasan, footer, num, BIRU)
 
 setup("Simulasi Potensi Pengomposan", "🎚️", "ANALISIS · SKENARIO",
       "Perkirakan berapa ton sisa makanan yang bisa menjadi kompos pada beberapa asumsi porsi pengomposan.")
@@ -16,9 +16,9 @@ with filter_panel():
         porsi = st.segmented_control("Porsi sisa makanan yang dikompos", opsi, default=opsi[0], format_func=lambda x: f"{int(x)}%") or opsi[0]
     prov = c[1].selectbox("Provinsi (tabel daerah)", sorted(pt.provinsi.unique()))
 r = rg[rg.porsi_kompos_pct == porsi].iloc[0]
-kpi_row([("Potensi dikompos", f"{num(r.potensi_ton / 1e6)} juta ton", f"pada porsi {int(porsi)}%", "🌱", "teal"),
-         ("Setara dengan", f"{num(r.potensi_pct_timbulan_tercakup, 1)}%", "timbulan daerah tercakup", "⚖️", "cobalt"),
-         ("Daerah tercakup", f"{num(r.n_daerah, 0)} dari {num(r.n_daerah_capaian_2024, 0)}", "daerah dengan data 2024", "📍", "apricot")])
+kpi_row([("Potensi dikompos", f"{num(r.potensi_ton / 1e6)} juta ton", f"pada porsi {int(porsi)}%", "eco", "teal"),
+         ("Setara dengan", f"{num(r.potensi_pct_timbulan_tercakup, 1)}%", "timbulan daerah tercakup", "scale", "cobalt"),
+         ("Daerah tercakup", f"{num(r.n_daerah, 0)} dari {num(r.n_daerah_capaian_2024, 0)}", "daerah dengan data 2024", "location_on", "apricot")])
 lo, hi = rg.potensi_ton.min() / 1e6, rg.potensi_ton.max() / 1e6
 st.caption(f"Rentang pada asumsi {int(min(opsi))}–{int(max(opsi))}%: {num(lo)}–{num(hi)} juta ton per tahun. "
            "Tidak diekstrapolasi ke daerah lain dan tidak dijumlahkan dengan pengurangan yang sudah ada.")
@@ -30,7 +30,7 @@ with kartu():
                            text=[f"n={num(n, 0)}" for n in d.n_daerah], textposition="outside",
                            hovertemplate="%{y}: %{x:,.1f} ribu ton<br>n=%{customdata[0]} daerah<extra></extra>"))
     fig.update_xaxes(title="ribu ton per tahun")
-    st.plotly_chart(gaya(fig, max(440, 25 * len(d))), width="stretch")
+    plot(fig, max(440, 25 * len(d)))
     st.caption("n = jumlah daerah tercakup di provinsi itu (hanya daerah dengan komposisi valid dan sisa makanan terisi).")
 
 with kartu():

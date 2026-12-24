@@ -70,11 +70,17 @@ DEKOR = f"""<svg class="ww-deco" width="360" height="190" viewBox="0 0 360 190">
 CSS = f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 html,body,.stApp,[data-testid="stMarkdownContainer"]{{font-family:Inter,sans-serif;color:{NAVY}}}
-.stApp{{background:#F7F6F2}}
+.stApp{{background:#F3F1EC}}
 h1,h2,h3,.ww-h{{font-family:'Plus Jakarta Sans',sans-serif!important;color:{NAVY};letter-spacing:-.01em}}
 [data-testid="stHeader"]{{background:transparent}}
 .block-container{{padding-top:2rem;max-width:1200px}}
-[data-testid="stSidebar"]{{background:#FAF9F6;border-right:1px solid {BORDER};min-width:240px!important;max-width:240px!important}}
+[data-testid="stSidebar"]{{background:#FBFAF7;border-right:1px solid {BORDER}}}
+[data-testid="stSidebar"]{{width:240px!important;min-width:240px!important;max-width:240px!important}}
+[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] *{{color:{NAVY}}}
+[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"]{{color:{BIRU}!important}}
+[data-testid="stExpandSidebarButton"],[data-testid="stSidebarCollapseButton"] button{{color:{NAVY}!important;background:#fff!important;border:1px solid {BORDER}!important;border-radius:10px!important;box-shadow:0 1px 4px rgba(32,43,70,.12)}}
+[data-testid="stExpandSidebarButton"] *,[data-testid="stSidebarCollapseButton"] button *{{color:{NAVY}!important}}
+[data-testid="stSidebarCollapseButton"]{{visibility:visible!important;opacity:1!important}}
 [data-testid="stSidebarNav"]{{display:none}}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]{{border-radius:12px;padding:.5rem .8rem;color:{NAVY};font-family:'Plus Jakarta Sans',sans-serif}}
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover{{background:#EEF3FA}}
@@ -83,30 +89,35 @@ h1,h2,h3,.ww-h{{font-family:'Plus Jakarta Sans',sans-serif!important;color:{NAVY
 .hero{{position:relative;padding:.2rem 0 1rem}} .hero h1{{font-size:2.8rem;line-height:1.05;font-weight:800;max-width:560px;margin:.2rem 0 .6rem;padding:0}}
 .hero p{{max-width:560px;color:{NAVY};margin:0}} .ww-deco{{position:absolute;right:0;top:-1rem;pointer-events:none}}
 .kicker{{color:{BIRU};font-size:.78rem;letter-spacing:.08em;font-weight:700}}
-div[class*="st-key-card"]{{background:#fff;border:1px solid {BORDER};border-radius:16px;padding:.5rem .8rem;transition:box-shadow .2s}}
-div[class*="st-key-card"]:hover{{box-shadow:0 4px 14px rgba(32,43,70,.06)}}
+div[class*="st-key-card"]{{background:#fff;border:1px solid #E3DFD6;border-radius:16px;padding:.8rem 1rem;box-shadow:0 1px 3px rgba(32,43,70,.06);transition:box-shadow .2s}}
+div[class*="st-key-card"]:hover{{box-shadow:0 6px 18px rgba(32,43,70,.09)}}
 .pill{{display:inline-block;background:#EFEDE7;color:{TEKS2};border-radius:99px;padding:.1rem .6rem;font-size:.75rem}}
 .banner{{border-radius:12px;padding:.7rem 1rem;margin:1rem 0;font-size:.9rem}}
 .banner.info{{background:#E3ECF8}} .banner.info b{{color:{BIRU}}} .banner.warn{{background:#FBEBDD;border-left:4px solid {ORANYE}}}
 .stDownloadButton button,.stButton button{{background:{BIRU};color:#fff;border:0;border-radius:10px}}
+.stDownloadButton button *,.stButton button *{{color:#fff!important}} .stDownloadButton button:hover,.stButton button:hover{{background:#2F4E9A}}
 [data-testid="stDataFrame"]{{border:1px solid {BORDER};border-radius:12px;overflow:hidden}}
 
 [data-testid="stWidgetLabel"] p{{font-size:.76rem;font-weight:600;color:{TEKS2}}}
 div[data-baseweb="select"]>div{{border-radius:10px;border-color:{BORDER};min-height:42px;background:#fff}}
-div[class*="st-key-card_filter"]{{background:#FBFAF7;padding:.7rem 1rem .3rem}}
+div[class*="st-key-card_filter"]{{background:#EEF2F8;border-color:#D5DFEE;padding:.7rem 1rem .3rem;box-shadow:none}}
 .hero.small h1{{font-size:2rem;margin:.1rem 0 .3rem}} .hero.small .ww-deco{{width:200px;opacity:.7}} .hero.small p{{color:{TEKS2}}}
 .badge{{display:inline-block;border-radius:99px;padding:.15rem .7rem;font-size:.78rem;font-weight:600}}
 .empty{{text-align:center;color:{TEKS2};padding:2rem;border:1px dashed {BORDER};border-radius:14px;background:#fff}}
 .cap{{color:{TEKS2};font-size:.8rem}}
-[data-testid="stExpander"]{{background:#fff;border:1px solid {BORDER};border-radius:14px}}
-.kpi{{background:#fff;border:1px solid {BORDER};border-radius:16px;padding:.85rem 1rem;height:124px;display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s}}
+[data-testid="stExpander"]{{background:#fff;border:1px solid #E3DFD6;border-radius:14px}}
+[data-testid="stExpander"] details,[data-testid="stExpander"] summary{{background:#fff!important;color:{NAVY}!important;border-radius:14px}}
+[data-testid="stExpander"] summary:hover{{background:#EEF2F8!important}}
+[data-testid="stExpander"] summary *,[data-testid="stExpander"] [data-testid="stExpanderDetails"] *{{color:{NAVY}!important}}
+.kpi{{background:#fff;border:1px solid #E3DFD6;box-shadow:0 1px 3px rgba(32,43,70,.06);border-radius:16px;padding:.85rem 1rem;height:124px;display:flex;flex-direction:column;justify-content:space-between;transition:box-shadow .2s}}
 .kpi:hover{{box-shadow:0 4px 14px rgba(32,43,70,.08)}}
-.kpi-h{{display:flex;align-items:center;gap:.55rem}} .kpi-i{{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}}
+.kpi-h{{display:flex;align-items:center;gap:.55rem}} .kpi-i{{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex:none}}
+.ms{{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased}}
 .kpi-l{{font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .kpi-v{{font-size:1.65rem;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .kpi-s{{color:{TEKS2};font-size:.78rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
-.sec{{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .15rem}} .sec-t{{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.05rem;color:{NAVY}}}
-.sec-s{{color:{TEKS2};font-size:.82rem;margin-bottom:.5rem}}
+.sec{{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .2rem;border-left:4px solid {BIRU};padding-left:.65rem}} .sec-t{{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:1.12rem;color:{NAVY}}}
+.sec-s{{color:{TEKS2};font-size:.84rem;margin:0 0 .6rem;padding-left:calc(4px + .65rem)}}
 .legend{{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;background:#FBFAF7;border:1px solid {BORDER};border-radius:10px;padding:.45rem .8rem;margin:.3rem 0 .4rem;font-size:.8rem}}
 .legend b{{color:{NAVY}}} .chip{{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}}
 .ln{{display:inline-block;width:22px;border-top:2px solid {NAVY};margin-right:.35rem;vertical-align:3px}} .ln.dot{{border-top-style:dotted}}
@@ -168,9 +179,11 @@ def section(judul, n=None, sub=None):
     st.markdown(f'<div class="sec"><span class="sec-t">{judul}</span>{pill}</div>'
                 + (f'<div class="sec-s">{sub}</div>' if sub else ""), unsafe_allow_html=True)
 
-def kpi(label, nilai, satuan="", ikon="📊", warna="cobalt"):
+def kpi(label, nilai, satuan="", ikon="bar_chart", warna="cobalt"):
+    """ikon = nama Material Symbols (mis. 'scale', 'location_on'); lihat fonts.google.com/icons."""
     solid, pastel = AKSEN[warna]
-    st.markdown(f'<div class="kpi"><div class="kpi-h"><span class="kpi-i" style="background:{pastel};color:{solid}">{ikon}</span>'
+    ik = f'<span class="ms">{ikon}</span>' if re.fullmatch(r"[a-z0-9_]+", str(ikon)) else ikon
+    st.markdown(f'<div class="kpi"><div class="kpi-h"><span class="kpi-i" style="background:{pastel};color:{solid}">{ik}</span>'
                 f'<span class="kpi-l">{label}</span></div><div class="kpi-v">{nilai}</div><div class="kpi-s">{satuan}</div></div>',
                 unsafe_allow_html=True)
 
@@ -178,7 +191,7 @@ def warna_legend(items, judul="Cara membaca warna"):
     """items: [(hex_atau_'garis'/'putus', penjelasan)]"""
     h = ""
     for k, t in items:
-        mark = f'<span class="ln"></span>' if k == "garis" else f'<span class="ln dot"></span>' if k == "putus" else f'<span class="chip" style="background:{k}"></span>'
+        mark = '<span class="ln"></span>' if k == "garis" else '<span class="ln dot"></span>' if k == "putus" else f'<span class="chip" style="background:{k}"></span>'
         h += f"<span>{mark}{t}</span>"
     st.markdown(f'<div class="legend"><b>{judul}:</b>{h}</div>', unsafe_allow_html=True)
 
@@ -188,9 +201,9 @@ def intinya(teks):
 def plot(fig, tinggi=None):
     if tinggi:
         gaya(fig, tinggi)
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
 
-def kmetric(col, label, nilai, satuan="", ikon="📊", warna="cobalt"):
+def kmetric(col, label, nilai, satuan="", ikon="bar_chart", warna="cobalt"):
     """KPI di dalam kolom (pengganti st.metric)."""
     with col:
         kpi(label, nilai, satuan, ikon, warna)
@@ -256,8 +269,9 @@ def gaya(fig, tinggi=380):
                       paper_bgcolor="#fff", plot_bgcolor="#fff", margin=dict(l=10, r=10, t=56, b=10),
                       font=dict(family="Inter, sans-serif", size=13, color=NAVY),
                       hoverlabel=dict(bgcolor=NAVY, font_color="#fff", font_family="Inter"),
-                      legend=dict(orientation="h", y=-0.22, x=0))
-    fig.update_xaxes(gridcolor="#EFEDE7", zeroline=False); fig.update_yaxes(gridcolor="#EFEDE7", zeroline=False)
+                      legend=dict(orientation="h", y=-0.22, x=0, font=dict(color=NAVY), bgcolor="rgba(0,0,0,0)"))
+    for ax in (fig.update_xaxes, fig.update_yaxes):
+        ax(gridcolor="#EFEDE7", zeroline=False, tickfont=dict(color=NAVY), title_font=dict(color=NAVY))
     return fig
 
 def pilih_tahun(df, kolom="tahun", key=None):

@@ -1,0 +1,22 @@
+# Tema dashboard WasteWise. Dikunci ke mode terang agar tampilan sama di semua perangkat
+# (tanpa ini Streamlit mengikuti mode gelap sistem/browser, sehingga teks tabel, legend, dan
+# expander menjadi putih di atas kartu putih).
+[theme]
+base = "light"
+primaryColor = "#4169A8"
+backgroundColor = "#F3F1EC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202B46"
+linkColor = "#4169A8"
+borderColor = "#E3DFD6"
+dataframeHeaderBackgroundColor = "#EEF2F8"
+showWidgetBorder = true
+baseRadius = "10px"
+
+[theme.sidebar]
+backgroundColor = "#FBFAF7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202B46"
+
+[client]
+toolbarMode = "minimal"

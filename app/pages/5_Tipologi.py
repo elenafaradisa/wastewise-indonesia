@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 from data_access import gold
-from components import (setup, kartu, section, kpi_row, tabel, peringatan, cara_membaca, batasan, footer, gaya, num, PALET)
+from components import (plot, setup, kartu, section, kpi_row, tabel, peringatan, cara_membaca, batasan, footer, num, PALET)
 
 setup("Tipologi", "🧩", "ANALISIS · PENGELOMPOKAN DAERAH",
       "Lihat kabupaten/kota yang memiliki karakteristik sampah serupa. Ini pengelompokan deskriptif, bukan penilaian.")
@@ -9,10 +9,10 @@ ch, cp, ce, cs, dw = (gold("cluster_hasil"), gold("cluster_profil"), gold("clust
                       gold("cluster_sensitivitas"), gold("dim_wilayah"))
 n_k, n_all = ch.id_kabkota.nunique(), dw.id_kabkota.nunique()
 t = ce[ce.terpilih].iloc[0]
-kpi_row([("Dikelompokkan", num(n_k, 0), "kabupaten/kota", "🧩", "cobalt"),
-         ("Belum dikelompokkan", num(n_all - n_k, 0), f"dari {num(n_all, 0)} daerah", "⏳", "apricot"),
-         ("Jumlah kelompok", num(t.k, 0), "terpilih (K-Means)", "🎯", "lavender"),
-         ("Silhouette", num(t.silhouette, 3), str(t.kategori_silhouette).split(" (")[0], "📏", "teal")])
+kpi_row([("Dikelompokkan", num(n_k, 0), "kabupaten/kota", "category", "cobalt"),
+         ("Belum dikelompokkan", num(n_all - n_k, 0), f"dari {num(n_all, 0)} daerah", "hourglass_empty", "apricot"),
+         ("Jumlah kelompok", num(t.k, 0), "terpilih (K-Means)", "target", "lavender"),
+         ("Silhouette", num(t.silhouette, 3), str(t.kategori_silhouette).split(" (")[0], "straighten", "teal")])
 peringatan("**Pengelompokan deskriptif.** Kelompok ini ringkasan kemiripan data, bukan rekomendasi, dan tidak dipakai untuk saran tindakan.")
 
 nama = ch.drop_duplicates("klaster").set_index("klaster").nama_klaster
@@ -22,7 +22,7 @@ with kartu():
     fig = px.scatter(d, x="pca_1", y="pca_2", color="Kelompok", color_discrete_sequence=PALET, hover_name="kabkota",
                      hover_data={"provinsi": True, "pca_1": False, "pca_2": False, "Kelompok": False})
     fig.update_xaxes(title="Komponen utama 1"); fig.update_yaxes(title="Komponen utama 2")
-    st.plotly_chart(gaya(fig, 460), width="stretch")
+    plot(fig, 460)
     st.caption("Sumbu hanya untuk gambar sebaran, bukan indikator. Jarak dua titik menunjukkan kemiripan; kelompok saling tumpang tindih.")
 
 with kartu():
