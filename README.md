@@ -316,11 +316,11 @@ tests/                 tes tabel gold
 
 ## Tim
 
-| Nama | NRP (3 digit terakhir) |
+| Nama | NRP |
 |---|---|
-| Ghisele | 005 |
-| Ghalib | 028 |
-| Elena | 022 |
+| Ghisele Valerin Sharent Milano | 5052241005 |
+| Ghalib Ibrahim Zardy | 5052231028 |
+| Elena Miska Faradisa | 5052241022 |
 
 ## Sumber
 
