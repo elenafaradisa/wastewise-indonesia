@@ -1,98 +1,70 @@
-# Panduan Dashboard
+# Panduan dashboard
 
-## 1. Setup
+## 1. Menjalankan
 ```powershell
-git clone https://github.com/gisellsjians/wastewise-indonesia
-cd wastewise-indonesia
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q tests                # harus lulus (19 tes); berarti data gold sama dengan yang diverifikasi
+pytest -q tests
 streamlit run app/Beranda.py   # http://localhost:8501
 ```
-Versi Python: 3.11. Data ada di `data/gold` (sudah di Git). Excel asli dan Docker tidak dibutuhkan untuk
-mengembangkan dashboard.
+Python 3.11. Excel asli dan Docker tidak diperlukan karena `data/gold` sudah ada di Git.
 
-Dua cara menjalankan, isi data sama persis:
-
-| Cara | Perintah | Dashboard membaca |
+| Cara | Perintah | Sumber data |
 |---|---|---|
-| Tanpa Docker (untuk mengembangkan) | `streamlit run app/Beranda.py` | `data/gold/*.parquet` (otomatis, karena Postgres tidak ada) |
-| Dengan Docker (untuk demo) | `docker compose up -d` lalu `docker compose --profile dashboard up -d` | PostgreSQL schema `gold` |
+| Lokal | `streamlit run app/Beranda.py` | `data/gold/*.parquet` |
+| Docker | `docker compose --profile dashboard up -d` | PostgreSQL schema `gold` |
 
-Bila Docker sedang jalan dan dashboard dijalankan dengan `streamlit run` di laptop, data dibaca dari
-Postgres lewat `localhost:5433`. Sumber yang dipakai bisa dicek dengan `sumber_data()` (lihat bagian 3).
+Kalau PostgreSQL di Docker sedang aktif, `streamlit run` di laptop juga membaca dari sana (`localhost:5433`).
+Sumber yang sedang dipakai tertulis di bagian bawah tiap halaman.
 
 ## 2. Aturan kerja
-- B hanya menyentuh `app/` (dan `requirements.txt` bila perlu). Jangan menjalankan skrip ETL atau analisis,
-  jangan mengubah `data/gold`, dan jangan mengubah nama kolom gold. Butuh kolom atau tabel baru: minta ke A.
-- Sebelum push: `git pull --rebase origin main`. Commit kecil dengan awalan `app:`.
-- Dashboard hanya membaca tabel gold lewat `gold("nama_tabel")`. Hitung berat sudah dilakukan di skrip, jadi cukup
-  filter dan agregasi ringan. Jangan membaca file atau Postgres langsung dari halaman.
-- Jangan mengubah `app/data_access.py` tanpa bicara dengan A (dipakai juga oleh Docker).
+- Halaman membaca data lewat `gold("nama_tabel")`, tidak langsung dari file atau database.
+- Peringkat, tren, dan klaster dihitung di `src/wastewise/analysis`. Halaman hanya memfilter dan menampilkan.
+  Pengecualian: halaman Prediksi melatih ulang Random Forest untuk simulasi.
+- Commit untuk dashboard diawali `app:`.
 
-## 3. Struktur dan akses data
+## 3. Struktur
 ```
 app/
   Beranda.py
-  data_access.py
-  components/
-  pages/  1_Peringkat.py  2_Rapor_Kota_Saya.py  3_Kualitas_Data.py  4_Tren.py  5_Tipologi.py  6_Skenario.py
+  data_access.py      gold() dan sumber_data()
+  components/ui.py    komponen tampilan dan CSS
+  assets/             batas provinsi untuk peta
+  pages/              Peringkat, Rapor Kota Saya, Kualitas Data, Tren, Tipologi, Skenario, Prediksi
 ```
-`app/data_access.py` sudah tersedia di repo. Semua halaman cukup memakai dua fungsi ini:
 ```python
-from data_access import gold, sumber_data
+from data_access import gold
 
-df = gold("profil_kabkota_terbaru")       # DataFrame satu tabel gold
-st.caption(f"Sumber: SIPSN KLHK. Data dibaca dari {sumber_data()}.")
+df = gold("profil_kabkota_terbaru")
 ```
-- `gold(name)`: membaca PostgreSQL schema `gold` bila tersedia, otomatis memakai `data/gold/{name}.parquet`
-  bila tidak. Hasil di-cache 10 menit.
-- `sumber_data()`: teks "PostgreSQL" atau "file Parquet (data/gold)", untuk footer.
-- Alamat Postgres diatur lewat env `WASTEWISE_DB_URL` (sudah diisi otomatis di Docker); default
-  `localhost:5433`.
+Hasil `gold()` disimpan di cache selama 10 menit. Alamat database diatur lewat env `WASTEWISE_DB_URL`.
 
-Format angka Indonesia di Plotly: `fig.update_layout(separators=",.")` (koma desimal, titik ribuan).
+## 4. Halaman dan tabel
+Arti setiap kolom ada di `kamus_data.md` (27 tabel). Satuan kolom TPA dan luas RTH belum dikonfirmasi ke SIPSN.
 
-## 4. Halaman, tabel, dan kolom utama
-Arti, satuan, dan catatan wajib setiap kolom ada di **`docs/kamus_data.md`** (24 tabel). Kolom dengan
-status `perlu dicek` (kolom TPA dan luas RTH) jangan ditampilkan dengan satuan sebelum dikonfirmasi A.
+| Halaman | Tabel gold |
+|---|---|
+| Beranda | `agg_nasional_tahun`, `cakupan_data`, `dim_wilayah` |
+| Peringkat | `agg_provinsi_tahun`, `ranking_kabkota_tahun`, `ketimpangan_tahun` |
+| Rapor Kota Saya | `profil_kabkota_terbaru`, `status_data_wilayah`, `fact_capaian` |
+| Kualitas Data | `cakupan_data`, `status_data_wilayah`, `anomali_data`, `fact_*` |
+| Tren | `agg_panel_tren`, `agg_panel_sensitivitas`, `indeks_timbulan_panel`, `dim_waktu` |
+| Tipologi | `cluster_hasil`, `cluster_profil`, `cluster_evaluasi`, `cluster_sensitivitas`, `dim_wilayah` |
+| Skenario | `skenario_ringkasan`, `skenario_provinsi`, `skenario_potensi` |
+| Prediksi | `klasifikasi_data`, `klasifikasi_evaluasi`, `klasifikasi_fitur` |
 
-| Halaman | Tabel gold | Kolom utama |
-|---|---|---|
-| Beranda | `agg_nasional_tahun`, `cakupan_data` | `tahun`, `n_daerah_melapor`, `timbulan_juta_ton` |
-| Peringkat | `agg_provinsi_tahun`, `ranking_kabkota_tahun`, `ketimpangan_tahun` | `provinsi`, `n_melapor`, `kelola_berbobot_pct`, `kelola_median_pct`, `kelola_median_ci_bawah/atas`, `lolos_ambang`, `label_data`, `peringkat_*`; `persentil_persen_kelola`; `p90_minus_p10`, `cv` |
-| Rapor Kota Saya | `profil_kabkota_terbaru`, `fact_capaian`, `fact_komposisi`, `status_data_wilayah` | `status_rapor`, `tahun_terbaru`, `jenis_dominan`, `jenis_dominan_pct`, `peringkat_prov_persen_kelola`, `prov_kelola_berbobot_pct`, `nama_klaster`, `tahun_tidak_ada_di_data` |
-| Kualitas Data | `cakupan_data`, `status_data_wilayah`, `anomali_data`, `fact_*` | `n_capaian`, `n_komposisi_valid`, `pct_*_dari_dim`, `n_catatan_anomali`; `aturan`, `keterangan`; `status_komposisi` |
-| Tren | `agg_panel_tren`, `agg_panel_sensitivitas`, `panel_kabkota`, `indeks_timbulan_panel` | `rezim_definisi`, `kelola_berbobot_pct`, `kelola_median_pct`, `panel` (tetap/longgar) |
-| Tipologi | `cluster_hasil`, `cluster_profil`, `cluster_evaluasi` | `klaster`, `nama_klaster`, `untuk_rekomendasi`, `keterangan`, `pca_1`, `pca_2`; `n_daerah`, `*_median`; `silhouette` |
-| Skenario | `skenario_ringkasan`, `skenario_provinsi`, `skenario_potensi` | `porsi_kompos_pct`, `potensi_ton`, `n_daerah`, `catatan` |
-
-## 5. Aturan tampilan (wajib, dari docs/keputusan.md)
-1. Tiap grafik menyebut jumlah daerah (n). Total nasional per tahun tidak dibandingkan langsung (cakupan berubah).
-2. Daerah atau tahun tanpa data tampil "tidak ada di data SIPSN", bukan nol.
-3. Tren memakai dua segmen (2020-2022 dan 2023-2024) dengan garis penanda 2023: "perubahan struktur data, bukan
-   perbandingan kinerja". Tidak ada kalimat "naik" atau "turun" untuk 2022 ke 2023. Tampilkan rata-rata berbobot dan
-   median berdampingan.
-4. Peringkat dihitung per tahun. Jangan menampilkan perubahan peringkat lintas 2022 ke 2023. Provinsi
-   `lolos_ambang = False` tetap tampil dengan label "data terbatas".
-5. Persen terkelola = 0 diberi catatan "belum tentu nol nyata" (muncul sejak 2023).
-6. Klaster berlabel "pengelompokan deskriptif" (`untuk_rekomendasi = False`). Saran tindakan tidak bersumber dari klaster.
-   Daerah tanpa klaster (194 dari 475) tampil "belum dikelompokkan".
-7. Rapor Kota: tampilkan "data terakhir: tahun X" dan `status_rapor`. 20 daerah tidak punya data capaian dan 61 tidak punya
-   komposisi valid: tampilkan "tidak ada di data SIPSN" atau "komposisi tidak tersedia". Saran tindakan diambil dari
-   `jenis_dominan` dan status TPA, ditulis umum dan tanpa klaim hasil.
-8. Skenario berlabel "perkiraan pada asumsi tertentu, bukan target dan bukan ramalan", menyebut jumlah daerah
-   tercakup (290 dari 355), dan tidak dijumlahkan dengan pengurangan yang sudah ada.
-9. Kualitas Data: tombol unduh (`st.download_button`) untuk `fact_*` dan `anomali_data`. Pemeriksaan data hanya
-   "perlu dilihat", bukan "salah".
-10. Kotak "Cara membaca dan keterbatasan" di setiap halaman, bahasa awam. Format angka: `1,33 juta ton`, `7.415`.
-11. Cantumkan sumber: SIPSN KLHK, tanggal akses 5 Desember 2026.
-
-## 6. Hal yang perlu dihindari
-- Menghitung ulang klaster, peringkat, atau tren di aplikasi. Semua sudah ada di gold.
-- Menulis "belum melapor" tanpa catatan. Dari 25 file tidak bisa dibedakan "belum melapor" dari "tidak dipublikasikan".
-- Mendeploy publik sebelum `docs/sumber_data.md` (ketentuan penggunaan SIPSN, tugas C) selesai.
-
-## 7. Kontak
-Pertanyaan soal data, kolom, atau aturan: [ISI nama A]. Teks bahasa awam: [ISI nama C].
+## 5. Aturan tampilan
+1. Grafik mencantumkan jumlah daerah (n). Total nasional antartahun tidak dibandingkan karena cakupannya berubah.
+2. Daerah atau tahun tanpa data ditulis "tidak ada di data SIPSN", bukan nol.
+3. Tren dibagi dua segmen (2020-2022 dan 2023-2024) dengan garis penanda 2023. Rata-rata berbobot dan median
+   ditampilkan berdampingan.
+4. Peringkat dihitung per tahun. Provinsi dengan kurang dari 5 daerah diberi label "data terbatas".
+5. Persen terkelola 0 diberi catatan "belum tentu nol nyata".
+6. Klaster diberi label "pengelompokan deskriptif" dan tidak dipakai untuk saran.
+7. Rapor Kota menampilkan tahun data terakhir dan status kelengkapannya.
+8. Skenario ditulis sebagai perkiraan dengan asumsi, beserta jumlah daerah tercakup (290 dari 355).
+9. Catatan di Kualitas Data ditulis "perlu dilihat", bukan "salah".
+10. Kotak "Batasan data" ada di setiap halaman.
+11. Angka memakai format Indonesia (`1,33 juta ton`, `7.415`).
+12. Sumber dan tanggal akses SIPSN dicantumkan di bagian bawah halaman.

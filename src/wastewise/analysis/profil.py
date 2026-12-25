@@ -1,7 +1,7 @@
 """profil_kabkota_terbaru: satu baris per kab/kota (475) untuk halaman Rapor Kota Saya.
 
 Menggabungkan tahun terbaru tiap daerah dari fact_capaian, peringkat, pembanding provinsi, komposisi valid
-terbaru, klaster, dan status data. Satu-satunya angka baru: jenis sampah dominan.
+terbaru, klaster, dan status data. Kolom jenis sampah dominan dihitung di sini.
 Jalankan dari root repo setelah cluster.py: python src/wastewise/analysis/profil.py
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ def read(name: str) -> pd.DataFrame:
 
 
 def need(df: pd.DataFrame, cols: list[str], name: str) -> None:
-    """Hentikan dengan pesan jelas bila kolom yang dibutuhkan tidak ada."""
+    """Error jika ada kolom yang kurang."""
     miss = [c for c in cols if c not in df.columns]
     assert not miss, f"{name}: kolom {miss} tidak ada. Tersedia: {list(df.columns)}"
 

@@ -36,7 +36,7 @@ def audit(df: pd.DataFrame) -> list[str]:
     pct = [c for c in num.columns if "persen" in c.lower()]
     over = {c: int((num[c] > 100).sum()) for c in pct if (num[c] > 100).any()}
     if over:
-        issues.append(f"INFO persen > 100 (wajar bila diberi bendera): {over}")
+        issues.append(f"INFO persen > 100 (wajar jika diberi bendera): {over}")
     return issues
 
 

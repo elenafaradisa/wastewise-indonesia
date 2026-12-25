@@ -1,6 +1,6 @@
 # Kamus data gold
 
-Dibangun otomatis oleh `scripts/build_kamus.py`. Jangan edit file ini langsung: ubah arti di `docs/kamus_arti.csv`, lalu jalankan ulang skrip.
+Dibangun otomatis oleh `scripts/build_kamus.py`. Untuk mengubah isinya, edit `docs/kamus_arti.csv` lalu jalankan ulang skrip.
 
 - **Tipe, % kosong, contoh, jumlah baris**: dihitung dari `data/gold/*.parquet`.
 - **Status**: `final` = dari kode atau terverifikasi di data; `perlu dicek` = definisi/satuan belum dikonfirmasi ke dokumentasi SIPSN.
@@ -83,8 +83,8 @@ Capaian pengelolaan sampah per kab/kota per tahun (tabel utama). Kunci: `id_kabk
 | `id_kabkota` | str | 0,0 | aceh__kabacehtimur | Kode wilayah buatan tim (provinsi__kabkota, huruf kecil tanpa spasi), hasil pembakuan nama lewat config/mapping_wilayah.csv. Kunci penghubung antartabel. | kode | clean.py | final |  |
 | `tahun` | int64 | 0,0 | 2020 | Tahun data, diambil dari folder file Excel SIPSN (2020-2024). | tahun | load.py | final |  |
 | `rezim_definisi` | str | 0,0 | 2020-2022 | Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja. | kategori | clean.py | final | Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'. |
-| `tpa_nol` | bool | 0,0 | False | True bila tahun 2023-2024 dan kedua kolom TPA bernilai 0. Nol dipertahankan, tetapi belum tentu nol nyata. | boolean | clean.py | final | Tampilkan catatan 'belum tentu nol nyata'. |
-| `persen_di_luar_rentang` | bool | 0,0 | False | True bila ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
+| `tpa_nol` | bool | 0,0 | False | True jika tahun 2023-2024 dan kedua kolom TPA bernilai 0. Nol dipertahankan, tetapi belum tentu nol nyata. | boolean | clean.py | final | Tampilkan catatan 'belum tentu nol nyata'. |
+| `persen_di_luar_rentang` | bool | 0,0 | False | True jika ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
 
 ## fact_komposisi
 
@@ -106,7 +106,7 @@ Komposisi 9 jenis sampah; hanya baris valid (jumlah 95-105). Kunci: `id_kabkota,
 | `tahun` | int64 | 0,0 | 2020 | Tahun data, diambil dari folder file Excel SIPSN (2020-2024). | tahun | load.py | final |  |
 | `rezim_definisi` | str | 0,0 | 2020-2022 | Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja. | kategori | clean.py | final | Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'. |
 | `jumlah_baris` | float64 | 0,0 | 100 | Jumlah persen 9 jenis sampah di baris ini. Di gold hanya baris 95-105 yang disimpan. | % | clean.py | final |  |
-| `jumlah_valid` | bool | 0,0 | True | True bila jumlah 9 jenis berada di rentang 95-105. Di fact_komposisi selalu True (baris tidak valid tidak dimuat). | boolean | clean.py | final |  |
+| `jumlah_valid` | bool | 0,0 | True | True jika jumlah 9 jenis berada di rentang 95-105. Di fact_komposisi selalu True (baris tidak valid tidak dimuat). | boolean | clean.py | final |  |
 
 ## fact_rth
 
@@ -121,8 +121,8 @@ Luas wilayah dan Ruang Terbuka Hijau. Kunci: `id_kabkota, tahun`. Dibuat oleh `s
 | `id_kabkota` | str | 0,0 | aceh__kabacehtimur | Kode wilayah buatan tim (provinsi__kabkota, huruf kecil tanpa spasi), hasil pembakuan nama lewat config/mapping_wilayah.csv. Kunci penghubung antartabel. | kode | clean.py | final |  |
 | `tahun` | int64 | 0,0 | 2020 | Tahun data, diambil dari folder file Excel SIPSN (2020-2024). | tahun | load.py | final |  |
 | `rezim_definisi` | str | 0,0 | 2020-2022 | Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja. | kategori | clean.py | final | Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'. |
-| `persen_di_luar_rentang` | bool | 0,0 | False | True bila ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
-| `rth_valid` | bool | 0,0 | True | True bila persen_luas_rth <= 100 dan luas_rth <= luas wilayah kab/kota. | boolean | clean.py | final |  |
+| `persen_di_luar_rentang` | bool | 0,0 | False | True jika ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
+| `rth_valid` | bool | 0,0 | True | True jika persen_luas_rth <= 100 dan luas_rth <= luas wilayah kab/kota. | boolean | clean.py | final |  |
 
 ## agg_nasional_tahun
 
@@ -179,8 +179,8 @@ Data per daerah untuk panel longgar (>= 4 tahun). Kunci: `id_kabkota, tahun`. Di
 | `persen_kelola` | float64 | 0,0 | 44.57 | Persen sampah terkelola dari timbulan tahunan; sama dengan persen pengurangan + persen penanganan (terverifikasi di data). | % | SIPSN | final | Nilai 0 (muncul sejak 2023): 'belum tentu nol nyata'. |
 | `persen_recycling_rate` | float64 | 0,0 | 0.434 | Persen sampah yang didaur ulang atau dipakai sebagai bahan baku, terhadap timbulan tahunan: (jml_daur_ulang + jml_bahan_baku) / jml_timbulan_tahun. | % | SIPSN | final |  |
 | `n_tahun_ada` | int64 | 0,0 | 4 | Jumlah tahun (0-5) daerah ini ada di data Capaian. | tahun | turunan | final |  |
-| `dalam_panel_tetap` | bool | 0,0 | False | True bila daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
-| `dalam_panel_longgar` | bool | 0,0 | True | True bila daerah ada di minimal 4 dari 5 tahun. Tabel ini hanya berisi daerah panel longgar. | boolean | trend.py | final |  |
+| `dalam_panel_tetap` | bool | 0,0 | False | True jika daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
+| `dalam_panel_longgar` | bool | 0,0 | True | True jika daerah ada di minimal 4 dari 5 tahun. Tabel ini hanya berisi daerah panel longgar. | boolean | trend.py | final |  |
 
 ## indeks_timbulan_panel
 
@@ -206,12 +206,12 @@ Agregat, interval, dan peringkat provinsi per tahun. Kunci: `provinsi, tahun`. D
 | `kelola_median_pct` | float64 | 0,0 | 67.35 | Median persen terkelola antardaerah. Menggambarkan kondisi daerah 'tengah', tidak didominasi kota besar. | % | turunan (median persen_kelola) | final |  |
 | `recycling_berbobot_pct` | float64 | 0,0 | 5.83 | Recycling rate dirata-rata dengan bobot timbulan. | % | turunan (rata-rata berbobot persen_recycling_rate) | final |  |
 | `recycling_median_pct` | float64 | 0,0 | 1.61 | Median recycling rate antardaerah. | % | turunan (median persen_recycling_rate) | final |  |
-| `kelola_median_ci_bawah` | float64 | 8,6 | 36.13 | Batas bawah interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong bila daerah < 2. | % | ranking.py | final |  |
-| `kelola_median_ci_atas` | float64 | 8,6 | 71.78 | Batas atas interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong bila daerah < 2. | % | ranking.py | final |  |
+| `kelola_median_ci_bawah` | float64 | 8,6 | 36.13 | Batas bawah interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong jika daerah < 2. | % | ranking.py | final |  |
+| `kelola_median_ci_atas` | float64 | 8,6 | 71.78 | Batas atas interval kepercayaan 95% median persen terkelola (bootstrap 1.000 kali). Kosong jika daerah < 2. | % | ranking.py | final |  |
 | `timbulan_juta_ton` | float64 | 0,0 | 0.25 | Total timbulan sampah setahun dari daerah yang dihitung. | juta ton/tahun | turunan (jumlah jml_timbulan_tahun) | final |  |
 | `rezim_definisi` | str | 0,0 | 2020-2022 | Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja. | kategori | clean.py | final | Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'. |
-| `lolos_ambang` | bool | 0,0 | True | True bila provinsi punya minimal 5 daerah melapor tahun itu. | boolean | ranking.py | final | False tetap tampil dengan label 'data terbatas'. |
-| `label_data` | str | 0,0 | peringkat_utama | 'peringkat_utama' bila lolos ambang, 'data_terbatas' bila tidak. | kategori | ranking.py | final |  |
+| `lolos_ambang` | bool | 0,0 | True | True jika provinsi punya minimal 5 daerah melapor tahun itu. | boolean | ranking.py | final | False tetap tampil dengan label 'data terbatas'. |
+| `label_data` | str | 0,0 | peringkat_utama | 'peringkat_utama' jika lolos ambang, 'data_terbatas' jika tidak. | kategori | ranking.py | final |  |
 | `peringkat_kelola_berbobot` | Int64 | 37,1 | 4 | Peringkat provinsi per tahun menurut kelola_berbobot_pct (1 = tertinggi). Hanya provinsi lolos ambang; nilai seri memakai peringkat terkecil. | peringkat | ranking.py | final | Jangan bandingkan peringkat lintas 2022 ke 2023. |
 | `peringkat_kelola_median` | Int64 | 37,1 | 7 | Peringkat provinsi per tahun menurut kelola_median_pct (1 = tertinggi). Hanya provinsi lolos ambang. | peringkat | ranking.py | final | Jangan bandingkan peringkat lintas 2022 ke 2023. |
 
@@ -251,7 +251,7 @@ Ukuran ketimpangan antardaerah per tahun. Kunci: `metrik, tahun`. Dibuat oleh `s
 | `p10` | float64 | 0,0 | 47.37 | Persentil 10: 10% daerah berada di bawah nilai ini. | sesuai metrik | ranking.py | final |  |
 | `p90` | float64 | 0,0 | 813.6 | Persentil 90: 10% daerah berada di atas nilai ini. | sesuai metrik | ranking.py | final |  |
 | `cv` | float64 | 0,0 | 1.253 | Koefisien variasi = simpangan baku / rata-rata. Makin besar, makin timpang. | rasio | ranking.py | final |  |
-| `p90_p10` | float64 | 26,7 | 17.18 | Rasio P90 / P10. Kosong bila P10 <= 0. | rasio | ranking.py | final |  |
+| `p90_p10` | float64 | 26,7 | 17.18 | Rasio P90 / P10. Kosong jika P10 <= 0. | rasio | ranking.py | final |  |
 | `p90_minus_p10` | float64 | 0,0 | 766.3 | Selisih P90 - P10. | sesuai metrik | ranking.py | final |  |
 | `metrik` | str | 0,0 | jml_timbulan_harian | Kolom yang diukur ketimpangannya: jml_timbulan_harian, persen_kelola, atau persen_recycling_rate. | kategori | ranking.py | final |  |
 | `rezim_definisi` | str | 0,0 | 2020-2022 | Kelompok definisi data: 2020-2022 atau 2023-2024. Struktur data SIPSN berubah di 2023, jadi angka lintas kelompok tidak dibandingkan sebagai naik/turun kinerja. | kategori | clean.py | final | Wajib: garis penanda 2023, 'perubahan struktur data, bukan perbandingan kinerja'. |
@@ -270,7 +270,7 @@ Keanggotaan klaster 281 daerah (data 2024). Kunci: `id_kabkota`. Dibuat oleh `sr
 | `k_terpilih` | int64 | 0,0 | 3 | Jumlah klaster yang dipilih. | klaster | cluster.py | final |  |
 | `status_stabilitas` | str | 0,0 | stabil | 'stabil' atau 'tidak_stabil' menurut aturan ARI dan ukuran klaster. | kategori | cluster.py | final |  |
 | `kategori_silhouette` | str | 0,0 | tidak ada struktur berarti (pengelompoka... | Kategori kekuatan struktur klaster (Kaufman-Rousseeuw): tidak ada struktur berarti / lemah / wajar / kuat. | kategori | cluster.py | final |  |
-| `untuk_rekomendasi` | bool | 0,0 | False | True hanya bila silhouette > 0,25 DAN klaster stabil. Saat ini False: klaster tidak dipakai sebagai dasar saran tindakan. | boolean | cluster.py (aturan beku) | final | Saran tindakan tidak boleh bersumber dari klaster. |
+| `untuk_rekomendasi` | bool | 0,0 | False | True hanya jika silhouette > 0,25 dan klaster stabil. Saat ini False: klaster tidak dipakai sebagai dasar saran tindakan. | boolean | cluster.py (aturan beku) | final | Saran tindakan tidak boleh bersumber dari klaster. |
 | `keterangan` | str | 0,0 | pengelompokan deskriptif; tidak dipakai ... | Teks penggunaan: 'boleh dipakai sebagai gambaran' atau 'pengelompokan deskriptif; tidak dipakai untuk rekomendasi'. | teks | cluster.py | final |  |
 | `jarak_ke_pusat` | float64 | 0,0 | 1.061 | Jarak daerah ke pusat klasternya di ruang fitur terstandar (kecil = khas kelompoknya). | SD | cluster.py | final |  |
 | `silhouette_titik` | float64 | 0,0 | 0.415 | Silhouette per daerah (-1 s.d. 1); negatif = lebih mirip kelompok lain. | skor | cluster.py | final |  |
@@ -359,7 +359,7 @@ Potensi kompos per daerah per asumsi (2024). Kunci: `id_kabkota, porsi_kompos_pc
 | `timbulan_ton` | float64 | 0,0 | 3.496e+04 | Timbulan tahunan daerah pada 2024. | ton/tahun | scenario.py | final |  |
 | `sisa_makanan_pct` | float64 | 0,0 | 30.08 | Persen sisa makanan pada Komposisi valid 2024. | % | scenario.py | final |  |
 | `sisa_makanan_ton` | float64 | 0,0 | 1.052e+04 | Perkiraan sisa makanan = timbulan x persen sisa makanan. | ton/tahun | scenario.py | final |  |
-| `porsi_kompos_pct` | int64 | 0,0 | 10 | ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
+| `porsi_kompos_pct` | int64 | 0,0 | 10 | Asumsi porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
 | `potensi_ton` | float64 | 0,0 | 1052 | Potensi pengurangan = sisa makanan x porsi dikompos (asumsi). | ton/tahun | scenario.py | final | Jangan dijumlahkan dengan jml_pengurangan_tahun. |
 | `asumsi` | str | 0,0 | porsi dikompos 10% (asumsi) | Teks asumsi skenario, mis. 'porsi dikompos 30% (asumsi)'. | teks | scenario.py | final |  |
 
@@ -370,7 +370,7 @@ Potensi kompos per provinsi per asumsi. Kunci: `provinsi, porsi_kompos_pct`. Dib
 | kolom | tipe | % kosong | contoh | arti | satuan | sumber | status | catatan tampil |
 |---|---|---|---|---|---|---|---|---|
 | `provinsi` | str | 0,0 | Aceh | Nama provinsi yang sudah dibakukan. | teks | clean.py (mapping_wilayah) | final |  |
-| `porsi_kompos_pct` | int64 | 0,0 | 10 | ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
+| `porsi_kompos_pct` | int64 | 0,0 | 10 | Asumsi porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
 | `n_daerah` | int64 | 0,0 | 22 | Jumlah kab/kota yang masuk perhitungan baris ini. | daerah | turunan | final |  |
 | `timbulan_tercakup_ton` | float64 | 0,0 | 8.866e+05 | Total timbulan 2024 dari daerah yang tercakup skenario. | ton/tahun | scenario.py | final |  |
 | `sisa_makanan_ton` | float64 | 0,0 | 2.688e+05 | Perkiraan sisa makanan = timbulan x persen sisa makanan. | ton/tahun | scenario.py | final |  |
@@ -383,7 +383,7 @@ Ringkasan nasional skenario kompos. Kunci: `porsi_kompos_pct`. Dibuat oleh `src/
 
 | kolom | tipe | % kosong | contoh | arti | satuan | sumber | status | catatan tampil |
 |---|---|---|---|---|---|---|---|---|
-| `porsi_kompos_pct` | int64 | 0,0 | 10 | ASUMSI porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
+| `porsi_kompos_pct` | int64 | 0,0 | 10 | Asumsi porsi sisa makanan yang dikompos: 10, 30, atau 50%. | % | scenario.py | final | 'perkiraan pada asumsi tertentu, bukan target dan bukan ramalan'. |
 | `n_daerah` | int64 | 0,0 | 290 | Jumlah kab/kota yang masuk perhitungan baris ini. | daerah | turunan | final |  |
 | `timbulan_tercakup_ton` | float64 | 0,0 | 3.112e+07 | Total timbulan 2024 dari daerah yang tercakup skenario. | ton/tahun | scenario.py | final |  |
 | `sisa_makanan_ton` | float64 | 0,0 | 1.327e+07 | Perkiraan sisa makanan = timbulan x persen sisa makanan. | ton/tahun | scenario.py | final |  |
@@ -401,14 +401,14 @@ Grid 475 daerah x 5 tahun: ada/tidaknya dan validitas data tiap tabel. Kunci: `i
 |---|---|---|---|---|---|---|---|---|
 | `id_kabkota` | str | 0,0 | aceh__kabacehbarat | Kode wilayah buatan tim (provinsi__kabkota, huruf kecil tanpa spasi), hasil pembakuan nama lewat config/mapping_wilayah.csv. Kunci penghubung antartabel. | kode | clean.py | final |  |
 | `tahun` | int64 | 0,0 | 2020 | Tahun data, diambil dari folder file Excel SIPSN (2020-2024). | tahun | load.py | final |  |
-| `capaian_ada` | bool | 0,0 | False | True bila daerah ada di data Capaian tahun itu. | boolean | quality.py | final |  |
-| `komposisi_ada_baris` | bool | 0,0 | False | True bila daerah punya baris di file Komposisi (walau isinya kosong). | boolean | quality.py | final |  |
-| `komposisi_terisi` | bool | 0,0 | False | True bila minimal satu dari 9 jenis terisi. | boolean | quality.py | final |  |
-| `komposisi_valid` | bool | 0,0 | False | True bila Komposisi valid (jumlah 95-105, ada di fact_komposisi). | boolean | quality.py | final |  |
-| `rth_ada` | bool | 0,0 | False | True bila daerah ada di data RTH tahun itu. | boolean | quality.py | final |  |
-| `rth_valid` | bool | 0,0 | False | True bila data RTH lolos aturan rth_valid. | boolean | quality.py | final |  |
-| `sumber_terisi` | bool | 0,0 | False | True bila minimal satu kolom Sumber Sampah terisi. | boolean | quality.py | final |  |
-| `dalam_panel_tetap` | bool | 0,0 | False | True bila daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
+| `capaian_ada` | bool | 0,0 | False | True jika daerah ada di data Capaian tahun itu. | boolean | quality.py | final |  |
+| `komposisi_ada_baris` | bool | 0,0 | False | True jika daerah punya baris di file Komposisi (walau isinya kosong). | boolean | quality.py | final |  |
+| `komposisi_terisi` | bool | 0,0 | False | True jika minimal satu dari 9 jenis terisi. | boolean | quality.py | final |  |
+| `komposisi_valid` | bool | 0,0 | False | True jika Komposisi valid (jumlah 95-105, ada di fact_komposisi). | boolean | quality.py | final |  |
+| `rth_ada` | bool | 0,0 | False | True jika daerah ada di data RTH tahun itu. | boolean | quality.py | final |  |
+| `rth_valid` | bool | 0,0 | False | True jika data RTH lolos aturan rth_valid. | boolean | quality.py | final |  |
+| `sumber_terisi` | bool | 0,0 | False | True jika minimal satu kolom Sumber Sampah terisi. | boolean | quality.py | final |  |
+| `dalam_panel_tetap` | bool | 0,0 | False | True jika daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
 | `status_lapor` | str | 0,0 | tidak_ada_di_data | 'ada_di_data' atau 'tidak_ada_di_data' (Capaian). | kategori | quality.py | final | Tidak bisa dibedakan 'belum melapor' dari 'tidak dipublikasikan'; tulis 'tidak ada di data SIPSN'. |
 | `status_komposisi` | str | 0,0 | tidak_ada_baris | 'valid', 'terisi_tidak_valid', 'kosong', atau 'tidak_ada_baris'. | kategori | quality.py | final |  |
 
@@ -462,10 +462,10 @@ Data model klasifikasi 2023-2024: fitur, kelas tinggi/rendah, dan peluang predik
 | `jml_timbulan_harian` | float64 | 0,0 | 100.9 | Timbulan sampah per hari. | ton/hari | SIPSN | final | Nilai timbulan dapat berupa estimasi daerah. |
 | `luas_wa_kab_kota` | float64 | 38,3 | 1882 | Luas wilayah administrasi kab/kota (dari fact_rth). | km² (dugaan) | SIPSN (RTH) | perlu dicek |  |
 | `log_timbulan_harian` | float64 | 0,0 | 4.624 | log(1 + timbulan harian); fitur model. | log ton/hari | analysis/klasifikasi.py | final |  |
-| `kota` | int64 | 0,0 | 0 | 1 bila nama daerah diawali 'Kota', 0 bila kabupaten. | kategori 0/1 | analysis/klasifikasi.py | final |  |
-| `jawa` | int64 | 0,0 | 0 | 1 bila provinsi berada di Pulau Jawa. | kategori 0/1 | analysis/klasifikasi.py | final |  |
-| `log_luas_wilayah` | float64 | 38,3 | 7.541 | log(1 + luas wilayah); fitur model. Kosong bila data RTH tidak ada. | log km² (dugaan) | analysis/klasifikasi.py | final |  |
-| `persen_luas_rth` | float64 | 39,3 | 0.04 | Persen luas RTH terhadap luas wilayah; dikosongkan bila rth_valid = False. Fitur model. | % | SIPSN (RTH) | final |  |
+| `kota` | int64 | 0,0 | 0 | 1 jika nama daerah diawali 'Kota', 0 jika kabupaten. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `jawa` | int64 | 0,0 | 0 | 1 jika provinsi berada di Pulau Jawa. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `log_luas_wilayah` | float64 | 38,3 | 7.541 | log(1 + luas wilayah); fitur model. Kosong jika data RTH tidak ada. | log km² (dugaan) | analysis/klasifikasi.py | final |  |
+| `persen_luas_rth` | float64 | 39,3 | 0.04 | Persen luas RTH terhadap luas wilayah; dikosongkan jika rth_valid = False. Fitur model. | % | SIPSN (RTH) | final |  |
 | `Sisa Makanan` | float64 | 0,2 | 48 | Persen jenis sampah Sisa Makanan terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
 | `Kayu Ranting` | float64 | 4,2 | 10 | Persen jenis sampah Kayu Ranting terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
 | `Kertas/Karton` | float64 | 0,0 | 7 | Persen jenis sampah Kertas/Karton terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
@@ -477,8 +477,8 @@ Data model klasifikasi 2023-2024: fitur, kelas tinggi/rendah, dan peluang predik
 | `Lainnya` | float64 | 5,5 | 2 | Persen jenis sampah Lainnya terhadap total komposisi sampah daerah. | % | SIPSN (Komposisi) | final |  |
 | `porsi_tpa_sanitary` | float64 | 2,1 | 0 | TPA sanitary / (sanitary + open dumping), 0-1. Hanya dipakai model pembanding karena kemungkinan bocor. | proporsi 0-1 | analysis/klasifikasi.py | final | Jangan ditampilkan sebagai faktor penjelas. |
 | `prob_tinggi` | float64 | 0,0 | 0.2629 | Peluang (0-1) daerah tergolong pengelolaan tinggi menurut model utama, dihitung saat daerah itu berada di data uji (out-of-fold). | peluang 0-1 | analysis/klasifikasi.py | final | Asosiasi, bukan penilaian atau sebab. |
-| `kelas_prediksi` | int64 | 0,0 | 0 | 1 bila prob_tinggi >= 0,5. | kategori 0/1 | analysis/klasifikasi.py | final |  |
-| `prediksi_benar` | bool | 0,0 | True | True bila kelas_prediksi sama dengan kelas_aktual. | boolean | analysis/klasifikasi.py | final |  |
+| `kelas_prediksi` | int64 | 0,0 | 0 | 1 jika prob_tinggi >= 0,5. | kategori 0/1 | analysis/klasifikasi.py | final |  |
+| `prediksi_benar` | bool | 0,0 | True | True jika kelas_prediksi sama dengan kelas_aktual. | boolean | analysis/klasifikasi.py | final |  |
 
 ## klasifikasi_evaluasi
 
@@ -507,7 +507,7 @@ Kepentingan fitur model utama (permutation importance). Kunci: `fitur`. Dibuat o
 | `peringkat` | int64 | 0,0 | 1 | Urutan kepentingan fitur (1 = paling berpengaruh pada model utama). | peringkat | analysis/klasifikasi.py | final |  |
 | `fitur` | str | 0,0 | persen_luas_rth | Nama kolom fitur di klasifikasi_data. | teks | analysis/klasifikasi.py | final |  |
 | `label` | str | 0,0 | Persen ruang terbuka hijau | Nama fitur dalam bahasa awam. | teks | analysis/klasifikasi.py | final |  |
-| `kepentingan_mean` | float64 | 0,0 | 0.07755 | Rata-rata penurunan AUC bila nilai fitur diacak (permutation importance) pada data uji tiap lipatan. Makin besar makin berpengaruh; sekitar 0 = tidak berpengaruh. | penurunan AUC | analysis/klasifikasi.py | final | Berpengaruh pada model, bukan penyebab. |
+| `kepentingan_mean` | float64 | 0,0 | 0.07755 | Rata-rata penurunan AUC jika nilai fitur diacak (permutation importance) pada data uji tiap lipatan. Makin besar makin berpengaruh; sekitar 0 = tidak berpengaruh. | penurunan AUC | analysis/klasifikasi.py | final | Berpengaruh pada model, bukan penyebab. |
 | `kepentingan_sd` | float64 | 0,0 | 0.01626 | Simpangan baku kepentingan antarlipatan. | penurunan AUC | analysis/klasifikasi.py | final |  |
 | `median_tinggi` | float64 | 0,0 | 0.82 | Median nilai fitur pada daerah kelas tinggi. | sesuai fitur | analysis/klasifikasi.py | final |  |
 | `median_rendah` | float64 | 0,0 | 0.03 | Median nilai fitur pada daerah kelas rendah. | sesuai fitur | analysis/klasifikasi.py | final |  |
@@ -527,8 +527,8 @@ Satu baris per daerah: data terbaru, peringkat, komposisi, klaster, status. Kunc
 | `jml_timbulan_tahun` | float64 | 4,2 | 3.743e+04 | Timbulan sampah per tahun (= harian x 365, terverifikasi di data). | ton/tahun | SIPSN | final | Nilai timbulan dapat berupa estimasi daerah. |
 | `persen_kelola` | float64 | 4,2 | 67.49 | Persen sampah terkelola dari timbulan tahunan; sama dengan persen pengurangan + persen penanganan (terverifikasi di data). | % | SIPSN | final | Nilai 0 (muncul sejak 2023): 'belum tentu nol nyata'. |
 | `persen_recycling_rate` | float64 | 4,2 | 4.1 | Persen sampah yang didaur ulang atau dipakai sebagai bahan baku, terhadap timbulan tahunan: (jml_daur_ulang + jml_bahan_baku) / jml_timbulan_tahun. | % | SIPSN | final |  |
-| `tpa_nol` | boolean | 4,2 | False | True bila tahun 2023-2024 dan kedua kolom TPA bernilai 0. Nol dipertahankan, tetapi belum tentu nol nyata. | boolean | clean.py | final | Tampilkan catatan 'belum tentu nol nyata'. |
-| `persen_di_luar_rentang` | boolean | 4,2 | False | True bila ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
+| `tpa_nol` | boolean | 4,2 | False | True jika tahun 2023-2024 dan kedua kolom TPA bernilai 0. Nol dipertahankan, tetapi belum tentu nol nyata. | boolean | clean.py | final | Tampilkan catatan 'belum tentu nol nyata'. |
+| `persen_di_luar_rentang` | boolean | 4,2 | False | True jika ada kolom persen di baris ini yang < 0 atau > 100. Nilai asli tidak diubah, hanya diberi bendera. | boolean | clean.py | final | Tampilkan sebagai 'perlu dilihat', bukan 'salah'. |
 | `peringkat_persen_kelola` | Int64 | 4,2 | 60 | Peringkat nasional menurut persen terkelola pada tahun itu (1 = tertinggi; nilai seri memakai peringkat terkecil). | peringkat | ranking.py | final | Sebutkan n_nasional; jangan bandingkan lintas 2022 ke 2023. |
 | `persentil_persen_kelola` | float64 | 4,2 | 83.4 | Posisi relatif nasional (0-100); tinggi = lebih baik dari kebanyakan daerah. | persentil | ranking.py | final |  |
 | `peringkat_prov_persen_kelola` | Int64 | 4,2 | 3 | Peringkat dalam provinsi menurut persen terkelola (1 = tertinggi). | peringkat | ranking.py | final | Sebutkan n_provinsi. |
@@ -554,11 +554,11 @@ Satu baris per daerah: data terbaru, peringkat, komposisi, klaster, status. Kunc
 | `jenis_dominan` | str | 16,8 | Sisa Makanan | Jenis sampah dengan persen terbesar pada tahun_komposisi_valid. | kategori | profil.py | final | Dasar saran tindakan (ditulis umum, tanpa klaim hasil). |
 | `jenis_dominan_pct` | float64 | 16,8 | 57 | Persen jenis dominan. | % | profil.py | final |  |
 | `n_tahun_ada` | int64 | 0,0 | 3 | Jumlah tahun (0-5) daerah ini ada di data Capaian. | tahun | turunan | final |  |
-| `dalam_panel_tetap` | boolean | 0,0 | False | True bila daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
+| `dalam_panel_tetap` | boolean | 0,0 | False | True jika daerah ada di data Capaian kelima tahun 2020-2024 (133 daerah). Dipakai untuk tren yang sebanding. | boolean | turunan | final |  |
 | `n_tahun_komposisi_valid` | int64 | 0,0 | 3 | Jumlah tahun (0-5) daerah punya Komposisi valid. | tahun | profil.py | final |  |
 | `tahun_tidak_ada_di_data` | str | 28,0 | 2020;2021 | Daftar tahun daerah tidak ada di data Capaian, dipisah titik koma (mis. '2020;2021'). Kosong = ada di semua tahun. | teks | profil.py | final | Tampilkan 'tidak ada di data SIPSN', bukan nol. |
 | `tahun_klaster` | Int64 | 40,8 | 2024 | Tahun data yang dipakai klaster (2024). Kosong = belum dikelompokkan. | tahun | profil.py | final |  |
 | `klaster` | Int64 | 40,8 | 2 | Nomor kelompok hasil klaster tahun 2024 (1 = kelompok terbesar). Kosong = belum dikelompokkan. | kategori | cluster.py | final | Label 'pengelompokan deskriptif'; 194 daerah 'belum dikelompokkan'. |
 | `nama_klaster` | str | 40,8 | TPA sanitary control; terkelola dan daur... | Nama deskriptif kelompok, ditulis tim setelah melihat profil (config/nama_klaster.csv). | teks | config/nama_klaster.csv | final |  |
-| `untuk_rekomendasi` | boolean | 40,8 | False | True hanya bila silhouette > 0,25 DAN klaster stabil. Saat ini False: klaster tidak dipakai sebagai dasar saran tindakan. | boolean | cluster.py (aturan beku) | final | Saran tindakan tidak boleh bersumber dari klaster. |
+| `untuk_rekomendasi` | boolean | 40,8 | False | True hanya jika silhouette > 0,25 dan klaster stabil. Saat ini False: klaster tidak dipakai sebagai dasar saran tindakan. | boolean | cluster.py (aturan beku) | final | Saran tindakan tidak boleh bersumber dari klaster. |
 | `status_rapor` | str | 0,0 | lengkap | 'lengkap', 'capaian_tanpa_komposisi_valid', atau 'tidak_ada_data_capaian'. | kategori | profil.py | final | Wajib tampil di Rapor Kota. |

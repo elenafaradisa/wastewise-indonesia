@@ -2,7 +2,7 @@
 
 Keluaran:
   config/mapping_wilayah.csv        raw -> bersih, dipakai clean.py
-  config/kandidat_variasi_nama.csv  pasangan nama mirip: DICEK MANUAL, tidak dipakai otomatis
+  config/kandidat_variasi_nama.csv  pasangan nama mirip, dicek manual
 Alur: jalankan -> cek kandidat -> tulis pasangan yang benar-benar sama di
 config/alias_manual.csv (kolom: key_alias,key_utama) -> jalankan ulang.
 """
@@ -98,7 +98,7 @@ def find_candidates(pairs: pd.DataFrame, latest: pd.DataFrame) -> pd.DataFrame:
 
 
 def attach_district_code(mp: pd.DataFrame, alias: dict[str, str]) -> tuple[pd.DataFrame, int]:
-    """Tambah id_district (setara kode BPS, contoh 11.03) dari RTH bila tersedia."""
+    """Tambah id_district (setara kode BPS, contoh 11.03) dari RTH jika tersedia."""
     rth = pd.read_parquet(RAW / "rth.parquet", columns=["nama_kabkota", "id_district", "tahun_file"])
     rth["key"] = slug(clean_ws(rth["nama_kabkota"]))
     if alias:

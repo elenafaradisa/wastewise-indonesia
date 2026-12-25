@@ -1,7 +1,7 @@
 """DAG WasteWise: Excel SIPSN -> raw -> clean -> gold -> analisis -> uji -> PostgreSQL.
 
-Setiap task hanya memanggil skrip yang sudah ada di repo, memakai python dari venv proyek,
-dengan direktori kerja = root repo. Jadwal manual karena SIPSN dirilis per tahun.
+Tiap task menjalankan satu skrip dari root repo dengan python di venv proyek.
+Tanpa jadwal otomatis karena SIPSN dirilis per tahun.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ with DAG(
     profil_kabkota = step("profil_kabkota", "src/wastewise/analysis/profil.py", "Profil per kab/kota.")
 
     uji_gold = step("uji_gold", "-m pytest -q tests",
-                    "Gerbang mutu: tes gold harus lulus sebelum dimuat ke Postgres.")
+                    "Tes gold harus lulus sebelum dimuat ke Postgres.")
     muat_postgres = step("muat_postgres", "src/wastewise/etl/to_postgres.py",
                          "Muat semua tabel gold ke PostgreSQL schema gold.")
 

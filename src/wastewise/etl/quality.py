@@ -24,7 +24,7 @@ SUMBER = ["rumah_tangga", "perkantoran", "perniagaan", "pasar", "fasilitas_publi
 PERSEN_CAPAIAN = ["persen_pengurangan", "persen_penanganan", "persen_kelola",
                   "persen_recycling_rate"]
 SENTINEL = 99999.99
-LONJAKAN_Z = 3.5  # konvensi robust z (Iglewicz-Hoaglin), bukan hukum statistik
+LONJAKAN_Z = 3.5  # ambang robust z (Iglewicz-Hoaglin)
 KEYS_RAW = {"capaian": ("nama_provinsi", "nama_kabkota"), "timbulan": ("nama_provinsi", "nama_kabkota"),
             "rth": ("nama_provinsi", "nama_kabkota"), "komposisi": ("provinsi", "kabkota"),
             "sumber": ("provinsi", "kabkota")}
@@ -33,7 +33,7 @@ META_RAW = {"tahun", "periode", "tahun_file", "sumber_file", "waktu_muat", "id_p
 
 
 def need(df: pd.DataFrame, cols: list[str], name: str) -> None:
-    """Hentikan dengan pesan jelas bila kolom yang dibutuhkan tidak ada."""
+    """Error jika ada kolom yang kurang."""
     miss = [c for c in cols if c not in df.columns]
     assert not miss, f"{name}: kolom {miss} tidak ada. Kolom tersedia: {list(df.columns)}"
 
@@ -156,7 +156,7 @@ def sentinel_rows() -> pd.DataFrame:
 
 
 def build_anomali(T: dict[str, pd.DataFrame], panel: set, cfg: dict) -> pd.DataFrame:
-    """Daftar catatan anomali (format panjang). Bendera berarti 'perlu dilihat', bukan 'pasti salah'."""
+    """Daftar catatan anomali (format panjang)."""
     cap, rth = T["fact_capaian"], T["fact_rth"]
     lo, hi = cfg["cluster"]["jumlah_komposisi"]
     parts = []

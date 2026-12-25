@@ -1,8 +1,8 @@
 """Akses data gold untuk dashboard.
 
 Sumber utama: PostgreSQL schema `gold` (diisi Airflow, task muat_postgres).
-Cadangan: data/gold/*.parquet, jika Postgres tidak bisa dihubungi (misal tanpa Docker).
-Halaman cukup memanggil gold("nama_tabel"); tidak perlu tahu sumbernya.
+Cadangan: data/gold/*.parquet jika Postgres tidak aktif.
+Pemakaian di halaman: gold("nama_tabel").
 """
 from __future__ import annotations
 

@@ -1,14 +1,14 @@
 """Tipologi daerah (keputusan.md bagian 4). Semua parameter dibaca dari config/settings.yaml.
 
 Keluaran: data/gold/{cluster_hasil, cluster_evaluasi, cluster_profil, cluster_sensitivitas},
-docs/log_klaster.csv, docs/cluster_korelasi.csv. Nama klaster TIDAK dibuat di sini: tulis setelah
-melihat profil di config/nama_klaster.csv (kolom: klaster,nama_klaster) lalu jalankan ulang.
+docs/log_klaster.csv, docs/cluster_korelasi.csv. Nama klaster diisi manual di
+config/nama_klaster.csv (kolom: klaster,nama_klaster) setelah melihat profilnya, lalu skrip dijalankan ulang.
 
-Tafsiran dua aturan yang kalimatnya bisa dibaca ganda (dicatat di keputusan.md bagian 7):
-- "selisih terstandar semua fiturnya < 0,5 SD" = selisih absolut pusat dua klaster pada SEMUA fitur
+Tafsiran dua aturan (keputusan.md bagian 7):
+- "selisih terstandar semua fiturnya < 0,5 SD" = selisih absolut pusat dua klaster pada semua fitur
   (ruang terstandar) < 0,5, yaitu max |selisih| < 0,5.
 - Analisis sensitivitas memakai fitur dan k terpilih yang sama dengan analisis utama.
-Penandaan penggunaan (aturan beku): untuk_rekomendasi = silhouette > batas DAN status "stabil".
+- untuk_rekomendasi = silhouette > batas dan status "stabil".
 Jalankan dari root repo: python src/wastewise/analysis/cluster.py (sekitar 10 menit karena bootstrap).
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def drop_correlated(X: pd.DataFrame, thr: float) -> tuple[list, list]:
 
 
 def robust_outlier(X: pd.DataFrame) -> pd.Series:
-    """True bila |robust z| > 3,5 pada fitur apa pun."""
+    """True jika |robust z| > 3,5 pada fitur apa pun."""
     med = X.median()
     mad = (X - med).abs().median().replace(0, np.nan)
     return (0.6745 * (X - med) / mad).abs().gt(ROBUST_Z).any(axis=1)
@@ -183,7 +183,7 @@ def attach_names(hasil: pd.DataFrame) -> pd.DataFrame:
     return hasil
 
 def check_names_file() -> None:
-    """Gagal cepat bila config/nama_klaster.csv ada tetapi tidak terbaca (sebelum bootstrap yang lama)."""
+    """Cek config/nama_klaster.csv terbaca sebelum bootstrap dijalankan."""
     path = ROOT / "config" / "nama_klaster.csv"
     if path.exists():
         n = pd.read_csv(path, encoding="utf-8-sig")

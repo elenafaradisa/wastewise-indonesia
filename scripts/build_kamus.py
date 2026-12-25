@@ -1,6 +1,6 @@
 """Bangun docs/kamus_data.md dari data/gold/*.parquet + docs/kamus_arti.csv.
 
-Tipe, % kosong, contoh, dan jumlah baris DIHITUNG dari Parquet (tidak diketik manual).
+Tipe, % kosong, contoh, dan jumlah baris dihitung dari Parquet.
 Arti, satuan, sumber, status, dan catatan tampil diambil dari docs/kamus_arti.csv:
   - baris tabel=<nama> berlaku untuk tabel itu saja,
   - baris tabel=* berlaku untuk semua tabel (kolom umum),
@@ -89,8 +89,8 @@ def main() -> int:
     files = {f.stem: f for f in GOLD.glob("*.parquet")}
     nama = [t for t in URUT if t in files] + sorted(set(files) - set(URUT))
     out = ["# Kamus data gold", "",
-           ("Dibangun otomatis oleh `scripts/build_kamus.py`. Jangan edit file ini langsung: "
-           "ubah arti di `docs/kamus_arti.csv`, lalu jalankan ulang skrip."), "",
+           ("Dibangun otomatis oleh `scripts/build_kamus.py`. Untuk mengubah isinya, "
+           "edit `docs/kamus_arti.csv` lalu jalankan ulang skrip."), "",
            "- **Tipe, % kosong, contoh, jumlah baris**: dihitung dari `data/gold/*.parquet`.",
            ("- **Status**: `final` = dari kode atau terverifikasi di data; `perlu dicek` = definisi/satuan belum "
            "dikonfirmasi ke dokumentasi SIPSN."),

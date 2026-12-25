@@ -1,18 +1,16 @@
 """Klasifikasi tingkat pengelolaan sampah (supervised learning).
 
-Pertanyaan: dari karakteristik daerah (timbulan, komposisi, jenis daerah, wilayah, luas, RTH), seberapa
-baik model membedakan daerah dengan persen terkelola tinggi dan rendah? Fitur apa yang paling berkaitan?
+Memprediksi persen terkelola tinggi/rendah dari timbulan, komposisi, jenis daerah, wilayah, luas, dan RTH.
 
 Aturan (docs/keputusan.md bagian 7, revisi 2026-12-21):
 - Data 2023-2024 saja (satu rezim definisi), daerah dengan Capaian dan Komposisi valid.
 - Target: 1 = persen_kelola >= median tahun itu (di data model), 0 = di bawahnya.
-- Model utama ditetapkan sebelum melihat skor: Random Forest TANPA fitur TPA.
-  Pembanding: Logistic Regression, baseline (tebakan kelas terbanyak), dan Random Forest DENGAN porsi TPA
+- Model utama ditetapkan sebelum melihat skor: Random Forest tanpa fitur TPA.
+  Pembanding: Logistic Regression, baseline (tebakan kelas terbanyak), dan Random Forest dengan porsi TPA
   sanitary (kemungkinan kebocoran: TPA sanitary ikut dihitung dalam penanganan = bagian persen terkelola).
 - Validasi: StratifiedGroupKFold 5 lipatan, kelompok = id_kabkota (daerah yang sama tidak pernah ada di
   data latih dan uji sekaligus). Metrik: AUC, F1, akurasi.
 - Kepentingan fitur: permutation importance (penurunan AUC) pada data uji tiap lipatan, dirata-rata.
-- Hasil dibaca sebagai asosiasi, bukan sebab-akibat.
 
 Output (data/gold): klasifikasi_data, klasifikasi_evaluasi, klasifikasi_fitur.
 Jalankan dari root repo: python src/wastewise/analysis/klasifikasi.py

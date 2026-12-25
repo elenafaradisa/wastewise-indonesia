@@ -2,7 +2,7 @@
 
 potensi (ton/tahun) = timbulan tahunan x porsi sisa makanan x porsi dikompos.
 Tahun 2024, hanya daerah komposisi_valid dengan sisa makanan terisi dan timbulan > 0.
-Porsi dikompos 10%, 30%, 50% adalah ASUMSI, bukan prediksi. Tidak ada ekstrapolasi ke daerah lain.
+Porsi dikompos 10%, 30%, 50% adalah asumsi. Tidak diekstrapolasi ke daerah lain.
 
 Keluaran (data/gold): skenario_potensi (daerah x skenario), skenario_provinsi, skenario_ringkasan.
 Jalankan dari root repo: python src/wastewise/analysis/scenario.py

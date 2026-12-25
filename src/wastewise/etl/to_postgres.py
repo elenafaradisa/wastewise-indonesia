@@ -1,6 +1,6 @@
 """Tahap Load ke gudang data: semua tabel data/gold/*.parquet -> PostgreSQL schema `gold`.
 
-Semua tabel dimuat dalam SATU transaksi: kalau satu gagal, tidak ada yang berubah.
+Semua tabel dimuat dalam satu transaksi; kalau satu gagal, semuanya dibatalkan.
 Jumlah baris di Postgres dicocokkan dengan Parquet (beda = error).
 
 Jalankan dari root repo: python src/wastewise/etl/to_postgres.py

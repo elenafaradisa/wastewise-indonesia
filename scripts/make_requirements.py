@@ -8,7 +8,8 @@ from pathlib import Path
 GROUPS = {
     "ETL dan analisis": ["pandas", "numpy", "openpyxl", "pyarrow", "pyyaml",
                          "rapidfuzz", "scipy", "scikit-learn"],
-    "Dashboard": ["streamlit", "plotly"],
+    "Database": ["sqlalchemy", "psycopg2-binary"],
+    "Dashboard": ["streamlit", "plotly", "pillow"],
     "Uji dan kualitas kode": ["pytest", "ruff"],
 }
 

@@ -8,13 +8,15 @@ rapidfuzz==3.14.7
 scipy==1.17.1
 scikit-learn==1.9.1
 
+# Database
+sqlalchemy==2.0.59
+psycopg2-binary==2.9.13
+
 # Dashboard
 streamlit==1.68.0
 plotly==7.2.0
+pillow==13.0.0
 
 # Uji dan kualitas kode
 pytest==9.2.0
 ruff==0.17.6
-
-sqlalchemy==2.0.59
-psycopg2-binary==2.9.13
