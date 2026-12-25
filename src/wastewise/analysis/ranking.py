@@ -1,87 +1,108 @@
-"""Skenario potensi pengurangan sampah makanan (keputusan.md bagian 5).
+"""Peringkat dan ketimpangan (keputusan.md bagian 2).
 
-potensi (ton/tahun) = timbulan tahunan x porsi sisa makanan x porsi dikompos.
-Tahun 2024, hanya daerah komposisi_valid dengan sisa makanan terisi dan timbulan > 0.
-Porsi dikompos 10%, 30%, 50% adalah asumsi. Tidak diekstrapolasi ke daerah lain.
-
-Keluaran (data/gold): skenario_potensi (daerah x skenario), skenario_provinsi, skenario_ringkasan.
-Jalankan dari root repo: python src/wastewise/analysis/scenario.py
+Menulis ke data/gold: agg_provinsi_tahun, ketimpangan_tahun, ranking_kabkota_tahun.
+Jalankan dari root repo: python src/wastewise/analysis/ranking.py
 """
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
-from common import GOLD, cek, save
+from common import GOLD, REZIM, W, cek, load_capaian, load_cfg, save, wavg_by
 
-TAHUN = 2024
-PORSI_KOMPOS_PCT = (10, 30, 50)
-CATATAN = "perkiraan pada asumsi tertentu, bukan target dan bukan ramalan"
+METRIK = ["jml_timbulan_harian", "persen_kelola", "persen_recycling_rate"]
 
 
-def build_base() -> tuple[pd.DataFrame, dict]:
-    """Daerah yang tercakup beserta jumlah daerah di tiap langkah penyaringan."""
-    kom = pd.read_csv(GOLD / "fact_komposisi.csv")
-    kom = kom[kom["tahun"] == TAHUN][["id_kabkota", "Sisa Makanan"]]
-    cap = pd.read_csv(GOLD / "fact_capaian.csv")
-    cap = cap[cap["tahun"] == TAHUN][["id_kabkota", "jml_timbulan_tahun"]]
-    dim = pd.read_csv(GOLD / "dim_wilayah.csv", usecols=["id_kabkota", "provinsi", "kabkota"])
-
-    n = {"komposisi_valid": len(kom), "capaian": len(cap)}
-    kom = kom.dropna(subset=["Sisa Makanan"])
-    n["sisa_makanan_terisi"] = len(kom)
-    base = kom.merge(cap, on="id_kabkota", how="inner", validate="1:1")
-    n["ada_di_capaian"] = len(base)
-    base = base[base["jml_timbulan_tahun"] > 0]
-    n["tercakup"] = len(base)
-
-    base = base.merge(dim, on="id_kabkota", how="left", validate="1:1")
-    base = base.rename(columns={"jml_timbulan_tahun": "timbulan_ton", "Sisa Makanan": "sisa_makanan_pct"})
-    base["tahun"] = TAHUN
-    base["sisa_makanan_ton"] = base["timbulan_ton"] * base["sisa_makanan_pct"] / 100
-    cols = ["id_kabkota", "provinsi", "kabkota", "tahun", "timbulan_ton", "sisa_makanan_pct", "sisa_makanan_ton"]
-    return base[cols], n
+def bootstrap_ci(vals: np.ndarray, rng: np.random.Generator, n_boot: int) -> tuple[float, float]:
+    """Interval persentil 95% untuk median (resampel dengan pengembalian). NaN jika n < 2."""
+    n = len(vals)
+    if n < 2:
+        return np.nan, np.nan
+    idx = rng.integers(0, n, size=(n_boot, n))
+    lo, hi = np.percentile(np.median(vals[idx], axis=1), [2.5, 97.5])
+    return float(lo), float(hi)
 
 
-def build_long(base: pd.DataFrame) -> pd.DataFrame:
-    """Satu baris per daerah x skenario (vektor, tanpa loop)."""
-    out = base.merge(pd.DataFrame({"porsi_kompos_pct": PORSI_KOMPOS_PCT}), how="cross")
-    out["potensi_ton"] = out["sisa_makanan_ton"] * out["porsi_kompos_pct"] / 100
-    out["asumsi"] = "porsi dikompos " + out["porsi_kompos_pct"].astype(str) + "% (asumsi)"
-    return out
+def build_provinsi(cap: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Agregat provinsi x tahun: berbobot vs median, interval bootstrap, ambang minimal, peringkat."""
+    rng = np.random.default_rng(cfg["seed"])
+    n_boot, min_n = cfg["ranking"]["bootstrap_n"], cfg["ranking"]["min_daerah_provinsi"]
+    keys = ["provinsi", "tahun"]
+    g = cap.groupby(keys)
+    agg = pd.DataFrame({
+        "n_melapor": g["id_kabkota"].nunique(),
+        "timbulan_ton": g[W].sum(),
+        "kelola_berbobot_pct": wavg_by(cap, keys, "persen_kelola"),
+        "kelola_median_pct": g["persen_kelola"].median(),
+        "recycling_berbobot_pct": wavg_by(cap, keys, "persen_recycling_rate"),
+        "recycling_median_pct": g["persen_recycling_rate"].median(),
+    })
+    ci = {k: bootstrap_ci(v.to_numpy(), rng, n_boot) for k, v in g["persen_kelola"]}
+    agg["kelola_median_ci_bawah"] = [ci[i][0] for i in agg.index]
+    agg["kelola_median_ci_atas"] = [ci[i][1] for i in agg.index]
+    agg = agg.reset_index()
+    agg["timbulan_juta_ton"] = agg["timbulan_ton"] / 1e6
+    agg["rezim_definisi"] = agg["tahun"].map(REZIM)
+    agg["lolos_ambang"] = agg["n_melapor"] >= min_n
+    agg["label_data"] = np.where(agg["lolos_ambang"], "peringkat_utama", "data_terbatas")
+    ok = agg[agg["lolos_ambang"]]
+    for col in ("kelola_berbobot_pct", "kelola_median_pct"):
+        name = "peringkat_" + col.removesuffix("_pct")
+        agg[name] = ok.groupby("tahun")[col].rank(ascending=False, method="min").astype("Int64")
+    return agg.round(2)
 
 
-def summarise(long: pd.DataFrame, by: list[str]) -> pd.DataFrame:
-    """Jumlah daerah, timbulan, sisa makanan, dan potensi per kelompok."""
-    g = long.groupby(by)
-    out = g.agg(n_daerah=("id_kabkota", "nunique"), timbulan_tercakup_ton=("timbulan_ton", "sum"),
-                sisa_makanan_ton=("sisa_makanan_ton", "sum"), potensi_ton=("potensi_ton", "sum")).reset_index()
-    out["potensi_pct_timbulan_tercakup"] = 100 * out["potensi_ton"] / out["timbulan_tercakup_ton"]
+def build_ketimpangan(cap: pd.DataFrame) -> pd.DataFrame:
+    """Ketimpangan antardaerah per tahun: koefisien variasi dan rasio P90/P10 (NaN jika P10 <= 0)."""
+    out = []
+    for m in METRIK:
+        g = cap.groupby("tahun")[m]
+        t = pd.DataFrame({"n_daerah": g.count(), "rata_rata": g.mean(), "median": g.median(),
+                          "sd": g.std(), "p10": g.quantile(0.10), "p90": g.quantile(0.90)})
+        t["cv"] = t["sd"] / t["rata_rata"]
+        t["p90_p10"] = np.where(t["p10"] > 0, t["p90"] / t["p10"], np.nan)
+        t["p90_minus_p10"] = t["p90"] - t["p10"]
+        out.append(t.drop(columns="sd").assign(metrik=m).reset_index())
+    res = pd.concat(out, ignore_index=True)
+    res["rezim_definisi"] = res["tahun"].map(REZIM)
+    return res.round(3)
+
+
+def build_ranking_kabkota(cap: pd.DataFrame) -> pd.DataFrame:
+    """Peringkat dan persentil tiap kab/kota per tahun (nasional dan dalam provinsi). Persentil tinggi = lebih baik."""
+    out = cap[["id_kabkota", "provinsi", "kabkota", "tahun", "rezim_definisi",
+               "jml_timbulan_harian", "persen_kelola", "persen_recycling_rate"]].copy()
+    for m in ("persen_kelola", "persen_recycling_rate"):
+        nas, prov = out.groupby("tahun")[m], out.groupby(["tahun", "provinsi"])[m]
+        out[f"peringkat_{m}"] = nas.rank(ascending=False, method="min").astype("Int64")
+        out[f"persentil_{m}"] = (nas.rank(pct=True) * 100).round(1)
+        out[f"peringkat_prov_{m}"] = prov.rank(ascending=False, method="min").astype("Int64")
+    out["n_nasional"] = out.groupby("tahun")["id_kabkota"].transform("size")
+    out["n_provinsi"] = out.groupby(["tahun", "provinsi"])["id_kabkota"].transform("size")
     return out
 
 
 def main() -> None:
-    base, n = build_base()
-    long = build_long(base)
-    ring = summarise(long, ["porsi_kompos_pct"])
-    ring["n_daerah_capaian_2024"] = n["capaian"]
-    ring["pct_daerah_tercakup"] = 100 * ring["n_daerah"] / n["capaian"]
-    ring["catatan"] = CATATAN
-    prov = summarise(long, ["provinsi", "porsi_kompos_pct"])
+    cfg, cap = load_cfg(), load_capaian()
+    prov = build_provinsi(cap, cfg)
+    ket, rk = build_ketimpangan(cap), build_ranking_kabkota(cap)
 
+    nas = pd.read_csv(GOLD / "agg_nasional_tahun.csv")
+    p24 = prov[prov["tahun"] == 2024]
     print("Pemeriksaan terhadap angka terverifikasi:")
-    cek("komposisi valid 2024", n["komposisi_valid"], 295)
-    cek("capaian 2024", n["capaian"], 355)
-    cek("potensi 10% x 5 = potensi 50%",
-        bool((ring.set_index("porsi_kompos_pct").loc[50, "potensi_ton"] / 5
-              - ring.set_index("porsi_kompos_pct").loc[10, "potensi_ton"]) ** 2 < 1e-6), True)
-    print("\nDaerah per langkah:", n)
-    print("\nRingkasan (ton/tahun, hanya daerah yang tercakup):")
-    print(ring.drop(columns="catatan").round(2).to_string(index=False))
-    print(f"\nProvinsi tercakup: {prov['provinsi'].nunique()} | daerah per provinsi: "
-          f"{prov[prov['porsi_kompos_pct'] == 10]['n_daerah'].describe()[['min', '50%', 'max']].tolist()}")
+    cek("daerah melapor per tahun", prov.groupby("tahun")["n_melapor"].sum().tolist(),
+        nas["n_daerah_melapor"].tolist())
+    tot = (prov.groupby("tahun")["timbulan_ton"].sum() / 1e6).to_numpy()
+    cek("timbulan nasional (juta ton)", bool(np.allclose(tot, nas["timbulan_juta_ton"], atol=0.011)), True)
+    cek("2024: provinsi lolos ambang / total", (int(p24["lolos_ambang"].sum()), len(p24)), (26, 37))
+
+    print("\nProvinsi lolos ambang per tahun:")
+    print(prov.groupby("tahun")["lolos_ambang"].agg(lolos="sum", total="size").to_string())
+    print("\nKetimpangan persen_kelola:")
+    print(ket[ket["metrik"] == "persen_kelola"][["tahun", "n_daerah", "median", "cv", "p90_p10"]].to_string(index=False))
     print()
-    save(long.round(3), "skenario_potensi")
-    save(prov.round(3), "skenario_provinsi")
-    save(ring.round(3), "skenario_ringkasan")
+    save(prov, "agg_provinsi_tahun")
+    save(ket, "ketimpangan_tahun")
+    save(rk, "ranking_kabkota_tahun")
 
 
 if __name__ == "__main__":
