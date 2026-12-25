@@ -87,7 +87,7 @@ with kartu():
     if tampil == "Peta":
         warna_legend([(ABU, "data terbatas (kurang dari 5 daerah melapor)"), ("#F4F3EF", "tidak ada di data SIPSN")], "Warna")
         plot(peta(d, col, 100 if kel else max(10, float(np.ceil(d[col].max() / 10) * 10))))
-        st.caption("Provinsi hasil pemekaran 2022 di Papua baru muncul di data sejak 2023.")
+        st.caption("SIPSN memakai pembagian 38 provinsi saat ini untuk semua tahun, termasuk provinsi hasil pemekaran di Papua.")
     else:
         err = None
         if kel and not bobot:
