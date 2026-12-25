@@ -318,8 +318,3 @@ Bukti prosedur: aturan dan tafsirannya tercatat sebelum kode klaster ada dan seb
   dipakai untuk menilai daerah atau memberi rekomendasi.
 - Tabel baru di gold: `klasifikasi_data`, `klasifikasi_evaluasi`, `klasifikasi_fitur`. Task baru di DAG
   Airflow: `analisis_klasifikasi` (setelah `gold`, sebelum `uji_gold`). Tes baru: `test_klasifikasi`.
-
-## 8. Persetujuan anggota
-- [ ] A
-- [ ] B
-- [ ] C
